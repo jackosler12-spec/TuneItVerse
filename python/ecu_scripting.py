@@ -354,7 +354,8 @@ def main(argv: list[str]) -> int:
         print(hex_window(data, off, length))
     elif args.command == "strings":
         strs = extract_strings(data)
-        print(f"Found {len(strs)} strings (min 4 chars):")
+        ids = likely_ids(strs)
+        print(f"Found {len(strs)} strings (min 4 chars). Likely IDs: {ids}")
         for s in strs[:100]:  # limit output
             print(s)
         if len(strs) > 100:
@@ -363,7 +364,8 @@ def main(argv: list[str]) -> int:
         ident = identify(data)
         cs = checksum_report(data)
         prof = profile(data)
-        strs = extract_strings(data)[:20]
+        strs = extract_strings(data)
+        ids = likely_ids(strs)[:20]
         print(
             "\n".join(
                 [
@@ -386,3 +388,15 @@ def main(argv: list[str]) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main(sys.argv[1:]))
+
+def likely_ids(strings: list[str]) -> list[str]:
+    """Filter strings that look like part numbers or OS IDs."""
+    candidates = []
+    for s in strings:
+        s = s.strip()
+        if len(s) < 4 or len(s) > 20:
+            continue
+        # Common patterns: alphanumeric with dashes, numbers, or GM style
+        if re.match(r'^[0-9A-Z]{4,}(-[0-9A-Z]+)?$', s) or re.match(r'^\d{7,8}$', s) or 'VS43' in s or '12225' in s:
+            candidates.append(s)
+    return candidates[:20]

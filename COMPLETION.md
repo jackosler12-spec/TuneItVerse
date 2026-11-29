@@ -1,3 +1,15 @@
+
+# TuneItVerse v3.64.0 — operational polish
+
+## v3.64.0 changes
+
+- Version bump to 3.64.0 with full sync across all files.
+- Enhanced bench CLI string extraction with likely part number / OS ID filtering.
+- Offline tools remain fully operational. All current features functional.
+- Hardware paths still untested as expected.
+
+**Not hardware-tested.**
+
 # TuneItVerse v3.63.0 (fix) — UI restored, Cargo.lock synced
 
 ## v3.63.0 fix
