@@ -67,7 +67,7 @@ pub fn gm_2byte_key(algo: u16, seed: u16) -> u16 {
 
 fn key_algo(seed: u16, row: &[u8; 13]) -> u16 {
     let mut key = seed;
-    // KeyAlgorithm.cs KeyAlgo: byte1 starts at 1 (row[0] is not an opcode).
+    // KeyAlgorithm.cs KeyAlgo (not vendored): byte1 starts at 1 (row[0] is not an opcode).
     let mut byte1: usize = 1;
     loop {
         if byte1 + 2 >= row.len() {

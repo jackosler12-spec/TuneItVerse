@@ -1,3 +1,17 @@
+# TuneItVerse v3.65.0 — reference/ cleanup and debug-log scrub
+
+## v3.65.0 changes
+
+- **Reference cleanup.** Deleted 161 unused or licence-problematic files from `reference/` (Universal Patcher and PCM Hammer C#/XML, TunerPro MDBs and plugins, vendor DLLs including `gmkeylib.dll`, unused P10/P12 kernels, personal EDC16 “working” flash/cal/eeprom images, and a tuner-modified WinOLS 392203 bin). None of those files were loaded at compile, runtime, or test time. `LS1 PCM P01 12225074.bin` was left untouched.
+- **Debug log scrub.** `reference/PcmHammer_debugLog_20260504@180810.txt` (still used by a `p01_backup.rs` unit test) had its VIN, PCM serial, Windows username, and personal save path replaced with same-length ASCII placeholders. The same 17-byte VIN and 12-byte serial also appeared as space-separated hex inside one VPW Mode 36 read reply; those bytes were replaced and that frame’s 16-bit block sum was recomputed so all 512 logged read replies still parse. The test was not changed. The file length is unchanged.
+- **Car Scanner fixture.** `reference/fixtures/carscanner_long_sample.csv` latitude cells were already zero; left unchanged.
+- **Docs.** `reference/README.md` now describes only what remains. Repo `README.md`, `AUDIT.md` and `PRODUCT.md` no longer point at deleted files as if they were still present. Comment-only Rust citations of removed sources now say “(not vendored)” where it was easy to do so.
+- **Still vendored (used).** These five files stay because the build or tests load them, and they still have licence or redistribution issues: `tableseek-p01-p59.xml` (GPL-3.0, compiled in), `stockcvn.xml` (GPL-3.0, compiled in), `2byte-keys.txt` (GPL-derived 2-byte key tables, compiled in), `Kernel-P01.bin` (PCM-resident kernel; PCM Hammer licence forbids redistribution outside official PCM Hammer releases), and the scrubbed PcmHammer debug log. Replacing them would need a later, explicit code change.
+- **History.** This is a normal delete, not a history rewrite. The removed blobs still exist in git history (almost all added in `21e4535` on 2026-10-12).
+- **Honesty leftover.** First-party `ecu_database` JSON for P10/P12 and EDC16C41 still mentions some of the deleted files (unused kernels, “working” EDC16 images, the WinOLS bin) as if they were present. Those packs were left unchanged because they are compiled in; a later pass can correct the wording.
+- Version sync to 3.65.0 via `scripts/bump-version.js`. No flash path, write gate, or checksum algorithm change except the user-visible EDC16 report-only message, which no longer claims a WinOLS-corrected 392203 image is still in `reference/`.
+- **Not hardware-tested.** No adapter and no vehicle were used. Installers stay unsigned unless a certificate is configured.
+
 # TuneItVerse v3.63.0 (fix) — UI restored, Cargo.lock synced
 
 ## v3.63.0 fix

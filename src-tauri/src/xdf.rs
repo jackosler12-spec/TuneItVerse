@@ -1,7 +1,7 @@
 //! xdf.rs — XDF / TableData / TableSeek XML parser + real BIN byte extraction/patch
 //!
 //! Supports the practical definition formats present in reference/ (ArrayOfTableData
-//! from 16263425.xml etc. and TableSeek from tableseek-p01-p59.xml). The main
+//! from 16263425.xml (not vendored) etc. and TableSeek from tableseek-p01-p59.xml). The main
 //! OS-*.xdf is a binary TunerPro internal file and is not text XML.
 //!
 //! Provides commands for the frontend to obtain real TableDef metadata and to
@@ -430,7 +430,7 @@ pub fn parse_addr(a: &str) -> usize {
 
 /// File offset for a table address. All supported definitions (TableSeek, XDF,
 /// P01 and catalog entries) use file offsets. There is no "+0x20000" base: for
-/// P01 0x20000 is the start of the OS segment (reference/P01-P59.xml), not cal.
+/// P01 0x20000 is the start of the OS segment (reference/P01-P59.xml, not vendored), not cal.
 /// Honda catalog addresses are flagged "starting hints only" in
 /// reference/ecu_database/honda_keihin.json with no base defined anywhere in the
 /// repo, so they are refused rather than guessed.

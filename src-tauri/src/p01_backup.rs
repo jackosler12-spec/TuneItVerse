@@ -3,7 +3,7 @@
 //! Every frame is copied from reference/PcmHammer_debugLog_20260504@180810.txt
 //! (PCM Hammer, STN2255, P01 OS 12225074); "log N" cites that file's line N.
 //! Frames are 3-byte header + payload; the adapter adds/strips the J1850 CRC.
-//! The STN STPX send framing follows reference/SerialDevice.cs SendMessage (lines 228-353).
+//! The STN STPX send framing follows reference/SerialDevice.cs SendMessage (lines 228-353; not vendored).
 use crate::flash::BackupQuality;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -239,7 +239,7 @@ pub fn check_write_os(tuned: &[u8], backup: &SavedBackup) -> Result<(), String> 
     }
 }
 
-/// STN (ScanTool) STPX link over the app's serial port. TX follows reference/SerialDevice.cs
+/// STN (ScanTool) STPX link over the app's serial port. TX follows reference/SerialDevice.cs (not vendored)
 /// SendMessage: "STPX H:hhhhhh, R:n, D:<hex>" under 200 bytes (lines 237, 270-297), else
 /// "..., L:<payload len>" then the hex payload after a "DATA" reply (lines 319-343).
 /// RX parsing (hex bytes, CR-terminated, '>' prompt) follows ElmDevice.cs ProcessResponse /

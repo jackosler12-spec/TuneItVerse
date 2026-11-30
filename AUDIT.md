@@ -36,7 +36,7 @@ Paid suites (HP Tuners, EFI Live, WinOLS, ECM Titanium, TunerPro) win on license
 - Non-P01 live backup is a windowed `PartialDidOnly` probe. It is not a full EDC16/EDC17/MED17 dump.
 - CI does not run a UI test. Signing runs only when `SIGN_RELEASES` is true and `WINDOWS_PFX_BASE64` is set. Without that certificate the artifact name stays `unsigned`. No certificate is in the repo. `TuneItVerse.exe` at the repo root is gitignored.
 - `lib.rs` allows `unused_imports`, `dead_code`, and `non_snake_case`. The UI is still a stack of versioned scripts (`main.js`, `v312.js`, `v335.js` through `v347.js`, `live_dashboard.js`). This pass does not rewrite that stack.
-- `reference/` contains flash images, WinOLS bins, `gmkeylib.dll`, kernels, and MDB files. This pass does not add, publish, or delete those files.
+- `reference/` was cleaned in v3.65.0: unused Universal Patcher / PCM Hammer / TunerPro / WinOLS / DLL / MDB files were removed. Remaining: the P01 and EDC16 test images, first-party ECU DB and fixtures, and five still-used third-party files (`tableseek-p01-p59.xml`, `stockcvn.xml`, `2byte-keys.txt`, `Kernel-P01.bin`, and a scrubbed PcmHammer debug log). Deleted blobs still exist in git history. This 2026-11-05 audit pass itself did not add, publish, or delete those files.
 - `get_tuning_advice` returns a sentence that says it does not invent a tune.
 - `reference/ecu_database/index.json` is still index 1.26. Most of the 16 families are identify or report-only. Map hints without a citation are unverified.
 
