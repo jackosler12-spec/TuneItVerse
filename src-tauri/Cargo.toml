@@ -1,7 +1,7 @@
 [package]
 name = "TuneItVerse"
-version = "3.66.0"
-description = "ECU Tuning platform for JRTuners. v3.66.0: EDC16C41 SW 1037392203 maps (unconfirmed read-only) + report-only RSA signature check. enhanced bench tools, version sync, offline operational completeness. Experimental P01 write off by default. EDC16 report-only. Not bench-tested."
+version = "3.67.0"
+description = "ECU Tuning platform for JRTuners. v3.67.0: Nissan Patrol Mode 22 decode for 8 confirmed DIDs (others raw). enhanced bench tools, version sync, offline operational completeness. Experimental P01 write off by default. EDC16 report-only. Not bench-tested."
 authors = ["JRTuners"]
 edition = "2021"
 

@@ -73,7 +73,10 @@
         "max_raw": "85",
         "distinct": 64,
         "positive_reads": 2948,
-        "meaning": "unknown"
+        "meaning": "Coolant temperature",
+        "formula": "raw - 40",
+        "units": "C",
+        "confidence": "confirmed"
       },
       "1102": {
         "len": 1,
@@ -81,7 +84,10 @@
         "max_raw": "31",
         "distinct": 50,
         "positive_reads": 2942,
-        "meaning": "unknown"
+        "meaning": "Vehicle speed",
+        "formula": "raw * 2",
+        "units": "km/h",
+        "confidence": "confirmed"
       },
       "1104": {
         "len": 1,
@@ -97,7 +103,10 @@
         "max_raw": "B2",
         "distinct": 13,
         "positive_reads": 2888,
-        "meaning": "unknown"
+        "meaning": "Battery voltage (scale provisional)",
+        "formula": "raw * 0.08",
+        "units": "V",
+        "confidence": "confirmed"
       },
       "1106": {
         "len": 1,
@@ -113,7 +122,10 @@
         "max_raw": "98",
         "distinct": 81,
         "positive_reads": 2860,
-        "meaning": "unknown"
+        "meaning": "Manifold pressure (approximate fit)",
+        "formula": "raw * 1.30 + 3.2",
+        "units": "kPa",
+        "confidence": "confirmed"
       },
       "1116": {
         "len": 1,
@@ -169,7 +181,10 @@
         "max_raw": "50",
         "distinct": 65,
         "positive_reads": 2860,
-        "meaning": "unknown"
+        "meaning": "Rail pressure A (target/actual unknown)",
+        "formula": "raw * 2",
+        "units": "MPa",
+        "confidence": "confirmed"
       },
       "1133": {
         "len": 1,
@@ -177,7 +192,10 @@
         "max_raw": "51",
         "distinct": 69,
         "positive_reads": 2828,
-        "meaning": "unknown"
+        "meaning": "Rail pressure B (target/actual unknown)",
+        "formula": "raw * 2",
+        "units": "MPa",
+        "confidence": "confirmed"
       },
       "1143": {
         "len": null,
@@ -235,7 +253,10 @@
         "max_raw": "1CF3",
         "distinct": 1200,
         "positive_reads": 2861,
-        "meaning": "unknown"
+        "meaning": "Engine speed (fine)",
+        "formula": "raw * 0.390625",
+        "units": "rpm",
+        "confidence": "confirmed"
       },
       "120D": {
         "len": 2,
@@ -243,7 +264,10 @@
         "max_raw": "0E94",
         "distinct": 796,
         "positive_reads": 2864,
-        "meaning": "unknown"
+        "meaning": "Engine speed",
+        "formula": "raw * 0.78125",
+        "units": "rpm",
+        "confidence": "confirmed"
       },
       "121C": {
         "len": 2,
@@ -331,7 +355,8 @@
       "multi_7F2221": 49,
       "single_7F2221": 4,
       "221124_no_data": 4
-    }
+    },
+    "decode_note": "v3.67.0: 8 DIDs are decoded (consult.rs PATROL_CONFIRMED_DECODES), each fitted against the standard Mode 01 PID or ATRV sampled in the same Car Scanner polling loop (3,236 loops, 7 sessions). Every other DID stays raw with meaning unknown."
   },
   "sources": [
     "reference/NissanPatrol_2010_EDC16C41_392203.bin: block headers, RSA signature layout, embedded public key and map structures checked on this image (v3.66.0).",

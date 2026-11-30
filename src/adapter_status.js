@@ -56,9 +56,11 @@
           const raw = await window.invokeCmd('nissan_can_scan', { readValues: true });
           const sc = typeof raw === 'string' ? JSON.parse(raw) : raw;
           if (log && sc) {
-            log.textContent += 'Supported IDs (meaning unknown): ' + (sc.supported_ids || []).join(' ') + '\n';
+            log.textContent += 'Supported IDs: ' + (sc.supported_ids || []).join(' ') + ' (8 confirmed decodes; the rest raw, meaning unknown)\n';
             (sc.reads || []).forEach(function (r) {
-              log.textContent += '  ' + r.id + ' = ' + (r.raw_hex != null ? r.raw_hex : ('error: ' + r.error)) + (r.via ? ' (' + r.via + ')' : '') + '  [meaning unknown]\n';
+              const known = r.meaning && r.meaning !== 'supported, meaning unknown';
+              const val = (r.value != null) ? ('  -> ' + (Math.round(r.value * 100) / 100) + ' ' + (r.units || '')) : '';
+              log.textContent += '  ' + r.id + ' = ' + (r.raw_hex != null ? r.raw_hex : ('error: ' + r.error)) + (r.via ? ' (' + r.via + ')' : '') + val + (known ? '  [' + r.meaning + ']' : '  [meaning unknown]') + '\n';
             });
             (sc.identity || []).forEach(function (p) { log.textContent += '  ' + p.id + ': ' + p.outcome + '\n'; });
             (sc.mask_errors || []).forEach(function (m) { log.textContent += '  mask: ' + m + '\n'; });

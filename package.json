@@ -1,8 +1,8 @@
 {
   "name": "tuneitverse",
   "private": true,
-  "version": "3.66.0",
-  "description": "TuneItVerse - open ECU tuning platform. Offline BIN/XDF/A2L tools, per-family capability status with sources. Experimental P01 write off by default and not bench-tested. EDC16 checksum report-only. Enhanced bench tools for string extraction and identification. v3.66.0 EDC16C41 392203 maps + report-only RSA signature check.",
+  "version": "3.67.0",
+  "description": "TuneItVerse - open ECU tuning platform. Offline BIN/XDF/A2L tools, per-family capability status with sources. Experimental P01 write off by default and not bench-tested. EDC16 checksum report-only. Enhanced bench tools for string extraction and identification. v3.67.0 Nissan Patrol Mode 22: 8 confirmed DID decodes.",
   "type": "module",
   "scripts": {
     "tauri": "tauri",

@@ -157,14 +157,63 @@ pub const NISSAN_MULTI_DIDS: usize = 3;
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct NissanIdRead {
     pub id: String,
+    /// Channel name for the 8 confirmed DIDs (`PATROL_CONFIRMED_DECODES`), else `UNKNOWN_MEANING`.
     pub meaning: &'static str,
     pub raw_hex: Option<String>,
     pub error: Option<String>,
     /// "multi" (3 DIDs per request) or "single".
     pub via: &'static str,
+    /// Physical value, only for the 8 confirmed DIDs. Everything else stays raw.
+    pub value: Option<f64>,
+    pub units: Option<&'static str>,
 }
 
 pub const UNKNOWN_MEANING: &str = "supported, meaning unknown";
+
+/// Scaling for one Nissan DID: value = raw * scale + offset, raw = unsigned big-endian.
+#[derive(Debug, Clone, Copy, PartialEq, serde::Serialize)]
+pub struct NissanDidDecode {
+    pub did: u16,
+    pub name: &'static str,
+    pub units: &'static str,
+    pub scale: f64,
+    pub offset: f64,
+    pub evidence: &'static str,
+}
+
+/// The only Nissan DIDs with a decode: the 8 confirmed on the reference Patrol GU
+/// ZD30CRD (cal ID 0VS43B) by fitting each DID against the standard Mode 01 PID (or
+/// ATRV) sampled in the same Car Scanner polling loop (3,236 loops, 7 sessions).
+/// The 7 probable and 17 unknown DIDs are deliberately left raw.
+/// Not checked on any other vehicle or calibration.
+pub const PATROL_CONFIRMED_DECODES: [NissanDidDecode; 8] = [
+    NissanDidDecode { did: 0x1101, name: "Coolant temperature", units: "C", scale: 1.0, offset: -40.0,
+        evidence: "vs PID 05: slope 1.000, intercept -40.0, r 0.9999, RMSE 0.24 C (n 2944). The raw-50 used by public lists reads 10 C low." },
+    NissanDidDecode { did: 0x1102, name: "Vehicle speed", units: "km/h", scale: 2.0, offset: 0.0,
+        evidence: "vs PID 0D: slope 1.999, r 0.9994, RMSE 1.1 km/h (n 2939)." },
+    NissanDidDecode { did: 0x1105, name: "Battery voltage (scale provisional)", units: "V", scale: 0.08, offset: 0.0,
+        evidence: "vs adapter ATRV: r 0.92 over 13.2-14.3 V only; ATRV reads about 0.1 V higher. Meaning confirmed, scale provisional." },
+    NissanDidDecode { did: 0x1107, name: "Manifold pressure (approximate fit)", units: "kPa", scale: 1.30, offset: 3.2,
+        evidence: "Empirical fit vs PID 0B on steady rows: slope 1.30, intercept 3.3, r 0.992, RMSE 1.8 kPa (n 858). Approximate; top of range unchecked." },
+    NissanDidDecode { did: 0x1132, name: "Rail pressure A", units: "MPa", scale: 2.0, offset: 0.0,
+        evidence: "vs PID 23 on steady rows: 2.007 MPa/count, r 0.998 (n 644). One of 1132/1133 is likely target and one actual; which is not known." },
+    NissanDidDecode { did: 0x1133, name: "Rail pressure B", units: "MPa", scale: 2.0, offset: 0.0,
+        evidence: "vs PID 23 on steady rows: 1.992 MPa/count, r 0.998 (n 617). One of 1132/1133 is likely target and one actual; which is not known." },
+    NissanDidDecode { did: 0x120C, name: "Engine speed (fine)", units: "rpm", scale: 0.390625, offset: 0.0,
+        evidence: "vs PID 0C on steady rows: slope 0.390, r 0.999, RMSE 31 rpm (n 1083). Exactly 2x DID 120D raw." },
+    NissanDidDecode { did: 0x120D, name: "Engine speed", units: "rpm", scale: 0.78125, offset: 0.0,
+        evidence: "vs PID 0C on steady rows: slope 0.781, r 0.999, RMSE 32 rpm (n 1086). Warm idle raw 960 = 750 rpm." },
+];
+
+/// Decode entry for a confirmed DID, or None (value stays raw, meaning unknown).
+pub fn nissan_did_decode(id: u16) -> Option<&'static NissanDidDecode> {
+    PATROL_CONFIRMED_DECODES.iter().find(|d| d.did == id)
+}
+
+/// Physical value for a confirmed DID from its raw unsigned big-endian integer.
+pub fn decode_nissan_value(id: u16, raw: u64) -> Option<f64> {
+    nissan_did_decode(id).map(|d| raw as f64 * d.scale + d.offset)
+}
 
 /// Split a multi-DID positive payload (bytes after `62`) into per-DID values.
 /// Each DID echo must appear in request order with its known length, and the
@@ -258,12 +307,18 @@ pub fn read_dids_in(port: &mut Box<dyn SerialPort + Send>, sess: &mut ElmSession
     let mut out = Vec::new();
     let (known, unknown): (Vec<u16>, Vec<u16>) = ids.iter().partition(|id| nissan_did_len(**id).is_some());
     let push = |out: &mut Vec<NissanIdRead>, id: u16, r: Result<Vec<u8>, String>, via| {
+        let dec = nissan_did_decode(id);
+        let value = r.as_ref().ok()
+            .filter(|d| !d.is_empty() && d.len() <= 8)
+            .and_then(|d| decode_nissan_value(id, d.iter().fold(0u64, |a, &b| (a << 8) | b as u64)));
         out.push(NissanIdRead {
             id: format!("{:04X}", id),
-            meaning: UNKNOWN_MEANING,
+            meaning: dec.map(|d| d.name).unwrap_or(UNKNOWN_MEANING),
             raw_hex: r.as_ref().ok().map(|d| hex(d)),
             error: r.err(),
             via,
+            value,
+            units: dec.map(|d| d.units),
         })
     };
     for group in known.chunks(NISSAN_MULTI_DIDS) {
@@ -517,7 +572,9 @@ mod tests {
         assert_eq!(scan.supported_ids, want);
         // The fixture has no value reads: every ID must be reported as an error, not invented.
         assert_eq!(scan.reads.len(), 32);
-        assert!(scan.reads.iter().all(|r| r.raw_hex.is_none() && r.error.is_some() && r.meaning == "supported, meaning unknown"));
+        assert!(scan.reads.iter().all(|r| r.raw_hex.is_none() && r.error.is_some() && r.value.is_none()));
+        // Only the 8 confirmed DIDs carry a name; the other 24 stay unknown.
+        assert_eq!(scan.reads.iter().filter(|r| r.meaning != UNKNOWN_MEANING).count(), 8);
         assert_eq!(scan.identity.len(), 2);
         assert_eq!(scan.session_exit, "5081 default session");
         let sent = log.get();
@@ -602,8 +659,45 @@ mod tests {
             ("1101", Some("54"), "multi"), ("1102", Some("0D"), "multi"), ("1104", Some("38"), "multi"),
             ("1147", Some("56"), "multi"), ("1207", Some("33F2"), "multi"), ("1208", Some("0B4F"), "multi"),
         ]);
-        assert!(r.iter().all(|x| x.meaning == UNKNOWN_MEANING));
+        // 1101 is confirmed: 0x54 = 84 -> 44 C. 1102 is confirmed: 0x0D -> 26 km/h.
+        assert_eq!((r[0].meaning, r[0].value, r[0].units), ("Coolant temperature", Some(44.0), Some("C")));
+        assert_eq!(r[1].value, Some(26.0));
+        // 1104, 1147, 1207, 1208 are probable/unknown: raw only.
+        for x in &r[2..] {
+            assert_eq!((x.meaning, x.value, x.units), (UNKNOWN_MEANING, None, None), "{}", x.id);
+        }
         assert_eq!(log.get(), vec!["22110111021104", "22114712071208"]);
+    }
+
+    #[test]
+    fn confirmed_decodes_scale_each_did() {
+        let cases: [(u16, u64, f64); 8] = [
+            (0x1101, 0x54, 44.0),           // 84 - 40 C
+            (0x1102, 0x0E, 28.0),           // 14 * 2 km/h
+            (0x1105, 0xB1, 14.16),          // 177 * 0.08 V
+            (0x1107, 0x60, 128.0),          // 96 * 1.30 + 3.2 kPa
+            (0x1132, 0x11, 34.0),           // 17 * 2 MPa (idle)
+            (0x1133, 0x40, 128.0),          // 64 * 2 MPa
+            (0x120C, 0x0780, 750.0),        // 1920 * 0.390625 rpm
+            (0x120D, 0x03C0, 750.0),        // 960 * 0.78125 rpm
+        ];
+        for (id, raw, want) in cases {
+            let v = decode_nissan_value(id, raw).unwrap();
+            assert!((v - want).abs() < 1e-9, "{id:04X}: {v} != {want}");
+        }
+        assert_eq!(PATROL_CONFIRMED_DECODES.len(), 8);
+        // Rail pair is labelled A/B, never target/actual; MAP is labelled approximate.
+        assert_eq!(nissan_did_decode(0x1132).unwrap().name, "Rail pressure A");
+        assert_eq!(nissan_did_decode(0x1133).unwrap().name, "Rail pressure B");
+        for d in &PATROL_CONFIRMED_DECODES {
+            assert!(!d.name.to_ascii_lowercase().contains("target") && !d.name.to_ascii_lowercase().contains("actual"));
+            assert!(PATROL_ZD30_SUPPORTED_IDS.contains(&d.did));
+        }
+        assert!(nissan_did_decode(0x1107).unwrap().name.contains("approximate"));
+        // Probable and unknown DIDs get no decode.
+        for id in [0x1104u16, 0x1106, 0x111C, 0x111E, 0x1207, 0x1208, 0x130E, 0x1117, 0x1129, 0x1146, 0x1147, 0x121C] {
+            assert!(nissan_did_decode(id).is_none() && decode_nissan_value(id, 1).is_none(), "{id:04X}");
+        }
     }
 
     #[test]
@@ -797,7 +891,13 @@ mod tests {
         assert_eq!(dids.len(), 32);
         for id in PATROL_ZD30_SUPPORTED_IDS {
             let e = &dids[&format!("{:04X}", id)];
-            assert_eq!(e["meaning"], "unknown");
+            match nissan_did_decode(id) {
+                Some(dec) => {
+                    assert_eq!(e["confidence"], "confirmed", "{id:04X}");
+                    assert_eq!(e["units"], dec.units, "{id:04X}");
+                }
+                None => assert_eq!(e["meaning"], "unknown", "{id:04X}"),
+            }
             assert_eq!(e["len"].as_u64().map(|x| x as usize), nissan_did_len(id), "{id:04X}");
             if let (Some(lo), Some(hi)) = (e["min_raw"].as_str(), e["max_raw"].as_str()) {
                 assert_eq!(lo.len(), 2 * nissan_did_len(id).unwrap());

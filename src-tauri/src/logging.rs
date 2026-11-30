@@ -98,17 +98,27 @@ fn default_channels() -> Vec<LogChannel> {
     v
 }
 
-/// Optional raw channels, one per Nissan DID the reference Patrol advertises.
-/// Off by default. The value is the raw big-endian integer; the meaning is unknown.
+/// Optional channels, one per Nissan DID the reference Patrol advertises. Off by
+/// default. The 8 confirmed DIDs (`consult::PATROL_CONFIRMED_DECODES`) are logged in
+/// physical units; every other DID is the raw big-endian integer with unknown meaning.
 pub fn nissan_raw_channels() -> Vec<LogChannel> {
     crate::consult::PATROL_ZD30_SUPPORTED_IDS
         .iter()
-        .map(|&d| LogChannel {
-            id: format!("nissan_{:04X}", d),
-            name: format!("Nissan DID {:04X} (unknown meaning, raw)", d),
-            unit: "raw".into(),
-            pid: d,
-            enabled: false,
+        .map(|&d| match crate::consult::nissan_did_decode(d) {
+            Some(dec) => LogChannel {
+                id: format!("nissan_{:04X}", d),
+                name: format!("Nissan DID {:04X} {} (Patrol 0VS43B)", d, dec.name),
+                unit: dec.units.into(),
+                pid: d,
+                enabled: false,
+            },
+            None => LogChannel {
+                id: format!("nissan_{:04X}", d),
+                name: format!("Nissan DID {:04X} (unknown meaning, raw)", d),
+                unit: "raw".into(),
+                pid: d,
+                enabled: false,
+            },
         })
         .collect()
 }
@@ -504,9 +514,15 @@ mod tests {
         let n: Vec<LogChannel> = default_channels().into_iter().filter(|c| c.id.starts_with("nissan_")).collect();
         assert_eq!(n.len(), 32);
         for c in &n {
-            assert!(!c.enabled && c.unit == "raw" && c.name.contains("unknown meaning"), "{}", c.name);
+            assert!(!c.enabled, "{}", c.id);
+            if crate::consult::nissan_did_decode(c.pid).is_some() {
+                assert!(c.unit != "raw" && !c.name.contains("unknown"), "{}", c.name);
+            } else {
+                assert!(c.unit == "raw" && c.name.contains("unknown meaning"), "{}", c.name);
+            }
             assert_eq!(crate::transport::nissan_raw_channel_did(&c.id), Some(c.pid));
         }
+        assert_eq!(n.iter().filter(|c| c.unit != "raw").count(), 8);
         assert_eq!(crate::transport::nissan_raw_channel_did("nissan_1209"), None, "not in the mask");
     }
     #[test]

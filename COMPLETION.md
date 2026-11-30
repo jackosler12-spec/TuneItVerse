@@ -1,3 +1,22 @@
+# TuneItVerse v3.67.0 — Nissan Patrol Mode 22: 8 confirmed DID decodes
+
+## v3.67.0 changes
+
+- **Decodes for 8 DIDs only** (`consult.rs` `PATROL_CONFIRMED_DECODES`, value = raw × scale + offset, raw unsigned big-endian). Each was fitted against the standard Mode 01 PID (or the adapter's ATRV) sampled in the same Car Scanner polling loop on the reference Patrol GU ZD30CRD (cal ID 0VS43B): 3,236 loops over 7 sessions. Fits re-checked on the derived loop table, and a few raw frames from the debug log were spot-checked by hand.
+  - 1101 coolant temperature = raw − 40 °C (vs PID 05: r 0.9999, RMSE 0.24 °C, n 2,944). The raw − 50 in public lists reads 10 °C low.
+  - 1102 vehicle speed = raw × 2 km/h (vs PID 0D: r 0.9994, RMSE 1.1 km/h).
+  - 120D engine speed = raw × 0.78125 rpm and 120C engine speed (fine) = raw × 0.390625 rpm (vs PID 0C on steady rows: r 0.999, RMSE ≈ 31 rpm).
+  - 1132 "Rail pressure A" and 1133 "Rail pressure B" = raw × 2 MPa (vs PID 23 on steady rows: r 0.998). One is probably target and one actual; which is which is **not known**, so neither is labelled that way.
+  - 1107 "Manifold pressure (approximate fit)" ≈ raw × 1.30 + 3.2 kPa (empirical fit vs PID 0B on steady rows: r 0.992, RMSE 1.8 kPa). The top of the boost range is unchecked.
+  - 1105 "Battery voltage (scale provisional)" = raw × 0.08 V (vs ATRV: r 0.92 over only 13.2–14.3 V; ATRV reads about 0.1 V higher).
+- **Everything else stays raw.** The 7 probable DIDs (1207, 1208, 1104, 111E, 1106, 111C, 130E) and 17 unknown DIDs get no decode and are still labelled "meaning unknown".
+- `NissanIdRead` gains `value` and `units` (set only for the 8). `meaning` is the channel name for those 8 and "supported, meaning unknown" otherwise. The Nissan CAN scan log shows the decoded value next to the raw hex. The `nissan_XXXX` logging channels for the 8 now carry physical units and names; the other 24 are unchanged (raw, off by default).
+- `edc16c41_nissan_patrol.json` `nissan_did_observations` marks the 8 as confirmed with formula and units. No raw logs, timestamps or GPS were committed.
+- **Scope:** observed on one vehicle and calibration (0VS43B). Not checked on any other Patrol or SW. Read-only diagnostics; no write path changed.
+- Tests: one scaling test per DID, replay reads decode 1101/1102 and leave 1104/1147/1207/1208 raw, the scan labels exactly 8 IDs, logging channels carry units for exactly 8.
+- Version sync to 3.67.0 via `scripts/bump-version.js`.
+- **Not hardware-tested** by the app itself (fits come from Car Scanner logs).
+
 # TuneItVerse v3.66.0 — EDC16C41 392203 maps + report-only RSA signature check
 
 ## v3.66.0 changes
