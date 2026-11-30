@@ -176,7 +176,7 @@ fn correct_additive_region(block: &mut [u8], region: &RegionDescriptor) -> Resul
 }
 
 // ── GM P01 (512KB) segment checksums ───────────────────────────────────────
-// Layout source: reference/P01-P59.xml (UniversalPatcher SegmentConfig):
+// Layout source: reference/P01-P59.xml (UniversalPatcher SegmentConfig; not vendored):
 //   OS:   wordsum, two's complement (CS1Complement=2), CS word at 0x500,
 //         blocks 0x0-0x4FF, 0x502-0x3FFF, 0x20000-[u32 end @0x510]
 //   Cal:  7 segments, [u32 start, u32 end] pairs at 0x514 + 8*i
@@ -234,7 +234,7 @@ fn p01_expected_cs(data: &[u8], seg: &P01Segment) -> u16 {
     0u16.wrapping_sub(seg_sum(data, seg))
 }
 
-/// GM P01 OS part number (u32 BE @0x504, PNAddr in reference/P01-P59.xml), only
+/// GM P01 OS part number (u32 BE @0x504, PNAddr in reference/P01-P59.xml, not vendored), only
 /// when the image's OS segment checksum validates — otherwise None.
 pub fn p01_binary_os_id(data: &[u8]) -> Option<u32> {
     let segs = p01_segments(data).ok()?;
@@ -244,7 +244,7 @@ pub fn p01_binary_os_id(data: &[u8]) -> Option<u32> {
 }
 
 // ── GM CS2 / CVN ───────────────────────────────────────────────────────────
-// reference/P01-P59.xml: Checksum2Method=crc16, CS2Address empty (not stored),
+// reference/P01-P59.xml (not vendored): Checksum2Method=crc16, CS2Address empty (not stored),
 // CS2SwapBytes=true, CVN=2 (CS2 is the CVN). CS2Blocks: OS 0-3FFF,20000-@510;
 // each cal segment @514.. (whole segment incl. its CS1 word). So CS1 must be
 // final before CS2 is computed. The CRC variant is not named in the XML; it was
@@ -380,9 +380,9 @@ fn correct_edc16_crc32(data: &[u8]) -> Result<CorrectedCal, String> {
 }
 
 /// The EDC16_CRC32_REGIONS table is not authoritative: none of its 7 regions pass on
-/// reference/NissanPatrol_2010_EDC16C41_392203.bin, "EDC16C41 working flash" or the
-/// WinOLS-corrected 392203 image. Correcting with it would corrupt a good image.
-pub const EDC16_CS_UNSUPPORTED: &str = "EDC16C41 checksum layout is unknown: the built-in CRC32 region table fails on every stock and WinOLS-corrected 392203 image in reference/. Report-only; correction refused.";
+/// reference/NissanPatrol_2010_EDC16C41_392203.bin (a previously vendored WinOLS-corrected
+/// 392203 image failed the same way; it is no longer in the tree). Correcting with this table would corrupt a good image.
+pub const EDC16_CS_UNSUPPORTED: &str = "EDC16C41 checksum layout is unknown: the built-in CRC32 region table fails on the stock 392203 image in reference/. Report-only; correction refused.";
 
 fn edc16_report_only() -> ChecksumReport {
     ChecksumReport { regions: vec![], valid_count: 0, fixed_count: 0, failed_count: 0, all_valid: false, ecu_family: "EDC16C41".into(), method_used: format!("report-only: {}", EDC16_CS_UNSUPPORTED), cvns: vec![] }

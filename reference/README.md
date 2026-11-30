@@ -1,35 +1,32 @@
-# Reference Files
+# Reference files
 
-This folder holds ECU reference files used by Perplexity Computer to build
-accurate Stage 2 address maps, checksum offsets, and calibration table boundaries.
+This folder holds files the TuneItVerse build, tests, or docs still use.
 
-## Required files
+## First-party (compiled in or shipped as docs)
 
-| File | Description |
-|---|---|
-| `p01_12225074.bin` | Full 512 KB P01 0411 PCM flash backup (OSID 12225074) |
-| `12225074.xdf` | TunerPro XDF definition for OSID 12225074 |
+- `ecu_database/` — family JSON packs and `index.json`, compiled into `src-tauri/src/ecu_database.rs`. See `ecu_database/README.md`.
+- `adapters/supported_adapters.json` — compiled in; also read by `python/ecu_scripting.py`.
+- `fixtures/` — redacted ELM/OBDLink replay logs and a Car Scanner CSV sample, compiled into tests and the replay commands.
+- `Security Access Code.md` and `Code for Device.md` — project notes for the EDC16C41 UDS 0x27 path already implemented in `security.rs`. Not loaded at runtime.
 
-## How to add your files
+## Test and runtime images
 
-1. Open [github.com/jackosler12-spec/TuneItVerse/tree/reference-files/reference](https://github.com/jackosler12-spec/TuneItVerse/tree/reference-files/reference)
-2. Click **Add file → Upload files**
-3. Drag and drop your `.bin` and `.xdf` files
-4. Set commit target to **reference-files** branch
-5. Click **Commit changes**
+- `LS1 PCM P01 12225074.bin` — stock 512 KB P01 OS 12225074 dump used by unit tests. Leave this file untouched.
+- `NissanPatrol_2010_EDC16C41_392203.bin` — 2 MB EDC16C41 image used by unit tests.
+- `OS-12225074-512Kb-2001-2004.xdf` — encrypted TunerPro XDF; used by one test that checks the parser's error on encrypted files.
+- `PcmHammer_debugLog_20260504@180810.txt` — P01 backup protocol log used by a unit test. VIN, PCM serial, Windows username, and a personal save path were replaced with same-length placeholders in v3.65.0.
 
-Once uploaded, tell Perplexity Computer — it will read them via the GitHub API
-and extract the address map for Stage 2.
+## Third-party files still required at build or test time
 
-## What gets extracted
+These remain because they are compiled in or read by tests. Removing them would break the build or tests. Their licence status is not clean for this MIT repo:
 
-- **From `.bin`:** OSID bytes (offset `0x57F40`), VIN region, cal region start/end,
-  checksum byte locations, OS code region boundaries
-- **From `.xdf`:** Named calibration table addresses + sizes, axis scaling,
-  checksum plugin offsets, security seed-key reference
+- `Kernel-P01.bin` — P01 VPW RAM kernel (`include_bytes!` in `p01_backup.rs`). PCM Hammer's licence does not allow redistributing PCM-resident code outside official PCM Hammer releases.
+- `tableseek-p01-p59.xml` — Universal Patcher TableSeek pack (GPL-3.0), compiled in.
+- `stockcvn.xml` — Universal Patcher stock CVN table (GPL-3.0), compiled in.
+- `2byte-keys.txt` — public Universal Patcher / PCM Hammer style 2-byte seed/key tables (GPL-derived), compiled in. This is not the licensed GM 5-byte library.
 
-## Security note
+## What was removed (v3.65.0)
 
-This branch is for development reference only. Do **not** commit files containing
-personal VIN numbers to a public repository. Scrub the VIN region of the `.bin`
-before uploading if privacy is a concern (bytes `0x57F58`–`0x57F6C` on P01).
+Unused Universal Patcher and PCM Hammer C#/XML, TunerPro MDBs and plugins, vendor DLLs (including the licensed GM 5-byte library that was never to be shipped), unused P10/P12 kernels, personal EDC16 “working” images, and a tuner-modified WinOLS 392203 bin were deleted from the tree. They were unused and/or had licence or “no commercial bins” problems. **Those blobs still exist in git history**; this cleanup was a normal delete, not a history rewrite.
+
+Do not commit files that contain a VIN, serial, or other personal data. Do not add commercial or tuner-modified bins. Personal dumps only, and only when a test or tool actually needs them.

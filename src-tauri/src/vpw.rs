@@ -1,6 +1,6 @@
 #![allow(unused, dead_code)]
 //! vpw.rs — J1850 VPW protocol layer for LS1 PCM (P01/P59)
-//! Device IDs and frame format sourced from reference/VPW.cs (UniversalPatcher)
+//! Device IDs and frame format sourced from reference/VPW.cs (UniversalPatcher; not vendored)
 //! PCM  = 0x10, Tool = 0xF0, Broadcast = 0xFE
 //!
 //! Kernel modes (post Mode 34/36/37 upload):

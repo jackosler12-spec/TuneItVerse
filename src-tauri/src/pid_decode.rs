@@ -3,7 +3,7 @@
 //!
 //! Full PID decode library for GM P01/P59 ECU (J1850 VPW, Mode 0x22) and standard OBD-II Mode 0x01.
 //! All formulas sourced from: reference/Parameters.Standard.xml, reference/PidDescriptions.xml,
-//! reference/PidList.xml, and reference/PidParameters-CAN.XML in the TuneItVerse repo.
+//! reference/PidList.xml, and reference/PidParameters-CAN.XML (those XML files are not vendored).
 //!
 //! ## PID namespace conventions
 //! - `0x00xx` → Standard OBD-II Mode 01 PIDs (SAE J1979)
