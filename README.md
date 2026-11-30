@@ -18,7 +18,7 @@ npm run build    # release desktop binary + copy TuneItVerse.exe to this folder
 
 After every release build, `TuneItVerse.exe` is copied to the repository root (this folder). Double-click that file to run the current version.
 
-**v3.63.0**: Enhanced bench CLI with string extraction for better OS/part number identification from dumps. Offline tools remain fully operational. Hardware paths still untested.
+**v3.64.0**: Expanded structured unverified map hints for MED17 and EDC17 families in the ECU database for better offline editor starting points. Offline tools remain fully operational. Hardware paths still untested.
 
 Bench helper for personal dumps:
 ```bash
@@ -41,8 +41,9 @@ Live data over ELM327/OBDLink reads the ECU's Mode 01 support masks first and po
 
 Data Logging can import a CSV (including Car Scanner's long `SECONDS;PID;VALUE` export; GPS columns are dropped), replay it, and cite logged STFT/LTFT percent. That report does not emit a calibration value. Compare lists changed ranges, and a three-way report classifies stock, the working tune, and a third dump. None of these paths writes a calibration.
 
-## Current status (v3.63.0)
+## Current status (v3.64.0)
 
+- v3.64.0: Expanded structured map hints (addr/size/scale/unit/note) for MED17_COMMON and EDC17_COMMON in reference/ecu_database. Index bumped to 1.28. Offline operational completeness confirmed for supported features. Not hardware-tested.
 - v3.63.0: Enhanced bench tools for string extraction and identification. Version sync across package.json, Cargo, tauri.conf, installer. Offline operational completeness confirmed for supported features. Not hardware-tested.
 - v3.62.1: Build fixed (duplicate command macros, ME7 borrow error, unregistered commands, version sync). A bulk Mode 23 dump is `PartialDidOnly` again and the write gate refuses it. Only the P01 Mode 3C verified read-back gives `FullImage`. Not hardware-tested.
 - v3.62.0: Value sheet lists extracted cell changes for every loaded table. An address that does not resolve is not compared, and no placeholder number is shown. Cell delta uses the same refusal. Not hardware-tested. Installers stay unsigned unless a certificate is configured.
@@ -77,7 +78,7 @@ This is the honest summary. [COMPLETION.md](COMPLETION.md) has the full log, and
 
 **EDC16C41:** Identify + measured 4-byte seed/key. Checksum is **report-only**: an RSA-like 136-byte signature block at 0x1FDF78 is detected on 392203 images. No flash segment, no write.
 
-**Everything else in the catalog:** identify / report-only / unverified map hints. No write. Hardware paths (ELM/J2534/STN) are not bench-tested on this tree.
+**Everything else in the catalog:** identify / report-only / unverified map hints (now with structured addr/size/scale for MED17 and EDC17). No write. Hardware paths (ELM/J2534/STN) are not bench-tested on this tree.
 
 Tests: `cargo test --lib` from `src-tauri/`, and `npm test` (frontend consistency check). Set `TIV_P01_BIN=/path/to/your/p01.bin` to also run the private-dump checksum tests; the dump is never committed.
 
