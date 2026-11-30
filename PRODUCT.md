@@ -1,6 +1,6 @@
 # TuneItVerse Product Direction
 
-**Updated:** 2026-11-19 (v3.63.0: version sync, enhanced bench tools for string extraction and identification. Still not bench-tested on a vehicle. Installers unsigned unless a certificate is configured.)  
+**Updated:** 2026-11-30 (v3.64.0: expanded structured unverified map hints for MED17 and EDC17 offline editor. Still not bench-tested on a vehicle. Installers unsigned unless a certificate is configured.)  
 **Status:** Software-first. VerseLink Apex PCB work is parked.
 
 ## Decision
@@ -11,8 +11,9 @@ VerseLink Apex remains a future hardware option only if a third party builds it 
 
 ## What ships today
 
-TuneItVerse v3.63.0 on Windows:
+TuneItVerse v3.64.0 on Windows:
 
+- Expanded structured map hints (addr/size/scale/unit/note) for MED17_COMMON and EDC17_COMMON in the ECU database for better offline starting points
 - Value sheet cites extracted stock and tuned cells for loaded tables. An address that does not resolve is skipped. `write_allowed` stays false
 - Trim report cites logged trim percent and does not emit a calibration value. Three-way compare classifies stock, the working tune, and a third dump. `write_allowed` stays false
 - Per-cell STFT accept, dashboard hit selects the open map cell, cancel for backup / scan / flash, one workspace JSON project file, and a log explainer that cites rows
@@ -49,7 +50,7 @@ See `reference/adapters/supported_adapters.json`.
 | GM_P59 / GM_P10 / GM_P12 | GM PCMs | Identify only (PcmHammer PcmInfo.cs) |
 | TRANSTRON_4HK1 | Isuzu FRR 4HK1 | Catalog only until a personal dump + protocol notes land |
 
-Everything else in the catalog is identify / map-hint only. No fake write flags. The in-app Capabilities page lists every family's per-capability status and source.
+Everything else in the catalog is identify / map-hint only (with structured hints for MED17/EDC17). No fake write flags. The in-app Capabilities page lists every family's per-capability status and source.
 
 ## Out of scope until hardware is outsourced
 
