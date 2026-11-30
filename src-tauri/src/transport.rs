@@ -870,7 +870,8 @@ pub fn poll_live_in(
             Ok(vals) => {
                 for (did, v) in vals {
                     match v {
-                        Ok(x) => { out.values.insert(format!("nissan_{:04X}", did), x as f64); }
+                        // The 8 confirmed DIDs are logged in physical units; every other DID stays raw.
+                        Ok(x) => { out.values.insert(format!("nissan_{:04X}", did), crate::consult::decode_nissan_value(did, x).unwrap_or(x as f64)); }
                         Err(e) => out.failed.push(format!("nissan_{:04X}: {}", did, e)),
                     }
                 }
@@ -882,7 +883,7 @@ pub fn poll_live_in(
     Ok(out)
 }
 
-/// Raw Nissan DID logging channel id: `nissan_1101` -> 0x1101 (meaning unknown).
+/// Nissan DID logging channel id: `nissan_1101` -> 0x1101 (decoded only if confirmed).
 pub fn nissan_raw_channel_did(id: &str) -> Option<u16> {
     let h = id.strip_prefix("nissan_")?;
     let d = u16::from_str_radix(h, 16).ok()?;
