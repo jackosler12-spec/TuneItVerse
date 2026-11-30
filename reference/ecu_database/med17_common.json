@@ -40,19 +40,62 @@
   },
   "maps_and_xdf": {
     "has_xdf": false,
-    "description": "Community addresses or TunerPro/WinOLS to define: Ignition timing (main/spark advance), Fuel (lambda/VE), Boost (wastegate/target), VVT, Knock control. Auto-load uses refined start addresses; expand with personal verified dumps.",
+    "description": "Unverified community-typical starting addresses for offline map editor. Confirm against your own dump + XDF/A2L. Typical Bosch gasoline scales.",
     "refined_map_addrs": {
-      "ignition_timing": "0x28000",
-      "fuel_ve": "0x30000",
-      "boost_target": "0xC8000",
-      "vvt_intake": "0xA0000",
-      "knock_control": "0xB0000",
-      "lambda_target": "0x32000"
-    }
+      "ignition_timing": {
+        "addr": "0x28000",
+        "typical_size": "16x16",
+        "scale": "0.75",
+        "offset": "-22.5",
+        "unit": "deg BTDC",
+        "note": "unverified community typical for MED17 spark"
+      },
+      "fuel_ve": {
+        "addr": "0x30000",
+        "typical_size": "16x16",
+        "scale": "0.001",
+        "offset": "0",
+        "unit": "lambda or VE",
+        "note": "unverified"
+      },
+      "boost_target": {
+        "addr": "0xC8000",
+        "typical_size": "16x16",
+        "scale": "0.01",
+        "offset": "0",
+        "unit": "bar",
+        "note": "unverified"
+      },
+      "vvt_intake": {
+        "addr": "0xA0000",
+        "typical_size": "16x16",
+        "scale": "0.75",
+        "offset": "0",
+        "unit": "deg",
+        "note": "unverified"
+      },
+      "knock_control": {
+        "addr": "0xB0000",
+        "typical_size": "16x1",
+        "scale": "0.1",
+        "offset": "0",
+        "unit": "deg",
+        "note": "unverified"
+      },
+      "lambda_target": {
+        "addr": "0x32000",
+        "typical_size": "16x16",
+        "scale": "0.001",
+        "offset": "0",
+        "unit": "lambda",
+        "note": "unverified"
+      }
+    },
+    "unverified": true
   },
-  "notes": "Fully operational in v0.8.0. MED17 is very common in modern VW group cars. Protocol: full UDS via CAN in Rust (iso_tp + kwp extensions). Security access uses public known algorithms. Checksum: multipoint CRC similar to EDC16. **For personal use only - always bench read your own ECU first, never flash unverified bins.** Use with cheap OBDLink or J2534 interface. Industry-leading free path.",
+  "notes": "Offline map editor starting points expanded. Protocol scaffolding for UDS exists. Checksum and write remain report-only / not supported until personal dumps provide measured layouts. Hardware untested.",
   "sources": [
-    "No dump, logged session or cited document for this family in reference/. Catalog facts (vendor, protocol class, size) are general and unverified."
+    "No dump, logged session or cited document for this family in reference/. Catalog facts (vendor, protocol class, size) are general and unverified. Map addresses are community-typical placeholders."
   ],
   "hardware_tested": false,
   "capabilities": {
@@ -78,7 +121,7 @@
     },
     "map_hints": {
       "status": "unverified",
-      "source": "Placeholder addresses carried from earlier catalog passes. No cited source; they are NOT from a dump or definition file. Confirm against your own dump + XDF/A2L before editing."
+      "source": "Structured community-typical addresses added for offline starting points. No cited source from dump/XDF. Confirm on your own image."
     }
   }
 }
