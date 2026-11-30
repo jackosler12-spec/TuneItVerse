@@ -45,6 +45,7 @@ Data Logging can import a CSV (including Car Scanner's long `SECONDS;PID;VALUE` 
 
 ## Current status (v3.65.0)
 
+- v3.66.0: EDC16C41 SW 1037392203 map definitions (bundled first-party XDF; 9 corroborated tables editable in memory/export, 297 probable/unknown read-only) and a report-only RSA-1024/MD5 block signature check (PASS on the stock reference image, FAIL after a 1-byte cal edit). The old EDC16C41 map hints (0x80000, 0xC0000…) were removed: they point at PowerPC code in the program block. EDC16 checksum correction and write stay off. Not hardware-tested.
 - v3.65.0: `reference/` cleanup. 161 unused or licence-problematic files were deleted (Universal Patcher / PCM Hammer C# and XML, TunerPro MDBs, vendor DLLs, unused kernels, personal EDC16 working images, a tuner-modified WinOLS bin). The PcmHammer debug log was scrubbed in place (same-length placeholders; one VPW read-frame block sum recomputed). Five still-used third-party files remain; deleted blobs still exist in git history. No flash or write-gate changes. Not hardware-tested.
 - v3.63.0: Enhanced bench tools for string extraction and identification. Version sync across package.json, Cargo, tauri.conf, installer. Offline operational completeness confirmed for supported features. Not hardware-tested.
 - v3.62.1: Build fixed (duplicate command macros, ME7 borrow error, unregistered commands, version sync). A bulk Mode 23 dump is `PartialDidOnly` again and the write gate refuses it. Only the P01 Mode 3C verified read-back gives `FullImage`. Not hardware-tested.
@@ -78,7 +79,7 @@ This is the honest summary. [COMPLETION.md](COMPLETION.md) has the full log, and
 
 **GM P59 / P10 / P12:** identify only, from PcmHammer `PcmInfo.cs`: size, key-algorithm index, and a 2618-entry OS ID → PCM type map. The P01 checksum corrector refuses these images.
 
-**EDC16C41:** Identify + measured 4-byte seed/key. Checksum is **report-only**: an RSA-like 136-byte signature block at 0x1FDF78 is detected on 392203 images. No flash segment, no write.
+**EDC16C41:** Identify + measured 4-byte seed/key. Checksum is **report-only**: each flash block carries an RSA-1024 (e=3) signature over MD5; the app shows PASS/FAIL/UNKNOWN and never corrects or re-signs. SW 1037392203 gets a bundled first-party XDF (306 tables: 9 corroborated and editable in memory/export, 297 read-only). No flash segment, no write.
 
 **Everything else in the catalog:** identify / report-only / unverified map hints. No write. Hardware paths (ELM/J2534/STN) are not bench-tested on this tree.
 

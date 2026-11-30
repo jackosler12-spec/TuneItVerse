@@ -24,7 +24,7 @@ Every family JSON has `ecu_family`, `sources` (cited), `hardware_tested` (always
 5. Personal dumps only — no commercial bins. Never invent addresses, keys, seed/key algorithms or DID meanings.
 
 ## Live write path
-Only `P01_0411` is in `write_families()`. Guided write still requires FullImage backup, voltage gate, OS/chip match, and (for the kernel path) `experimental_p01_write` + typed confirmation. **Not bench-tested.** EDC16C41 has measured seed/key but checksum is report-only and write is off.
+Only `P01_0411` is in `write_families()`. Guided write still requires FullImage backup, voltage gate, OS/chip match, and (for the kernel path) `experimental_p01_write` + typed confirmation. **Not bench-tested.** EDC16C41 has measured seed/key but checksum is report-only (RSA block signature PASS/FAIL, no corrector) and write is off. `xdf/EDC16C41_1037392203P493V642.xdf` is the first-party map definition for SW 1037392203 only; unconfirmed tables are read-only.
 
 ## Honesty
 Do not claim "fully operational" for a family without measured checksums, a logged or cited flash session, and a FullImage backup path. Catalog entries without those are identify / offline-tools only.

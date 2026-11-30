@@ -14,21 +14,18 @@
   "protocol": "CAN @ 500 kbps + KWP2000 / UDS (ISO 15765)",
   "bin_size_bytes": 2097152,
   "flash_memory_map": {
-    "full_flash": "2 MB (2097152 bytes) — reference/NissanPatrol_2010_EDC16C41_392203.bin and EDC16C41 working flash",
-    "eeprom": "2 KB — reference/EDC16C41 working eeprom",
-    "calibration_region": "reference/EDC16C41 working file complete (~521761 bytes). Exact flash segment for live write is unknown; no flash_write_segment in this entry."
+    "full_flash": "2 MB (2097152 bytes): reference/NissanPatrol_2010_EDC16C41_392203.bin (SW 1037392203P493V642)",
+    "blocks": "From the image's own block headers (magic FADECAFE CAFEAFFE at block+0x3C): program 0x040000-0x19FFFF (RSA signature @0x19FF7C), empty 0x1A0000-0x1BFFFF (unsigned), calibration 0x1C0000-0x1FDFFF (signed range 0x1C0000-0x1FDF7B, RSA signature @0x1FDF7C).",
+    "calibration_region": "0x1C0000-0x1FDFFF on SW 1037392203. Exact flash segment for live write is unknown; no flash_write_segment in this entry."
   },
   "checksum": {
-    "type": "unknown — report-only",
-    "description": "Stock vs WinOLS-corrected 392203 differs by map changes + full rewrite of 136-byte block at 0x1FDF78 (signature-like). Built-in CRC32 regions fail. Correction stays refused.",
+    "type": "report-only RSA-1024 block signature (e=3, MD5)",
+    "description": "Each block ends in a 128-byte RSA-1024 (e=3) signature over MD5(block start .. sig pointer+8); public key embedded at 0x3DA00 (copy at 0x3F598). Program and calibration signatures verify on the stock 392203 image (edc16_sig.rs). Any calibration edit breaks the signature and there is no private key, so correction stays refused. The two 32-bit header words (e.g. CD970A7C) are not identified; the old CRC32 region table fails.",
     "reference_files": [
-      "NissanPatrol_2010_EDC16C41_392203.bin",
-      "EDC16C41 working flash",
-      "EDC16C41 working file complete (cal region)",
-      "WinOLS (Nissan (nissan egr off+fault delete) - 392203).bin"
+      "NissanPatrol_2010_EDC16C41_392203.bin"
     ],
-    "notes": "Seed/key for EDC16C41 (4-byte) is measured (Security Access Code.md). There is no flash_write_segment and no logged UDS download session in the repo, so guided write stays off.",
-    "status": "report-only: RSA-like 136-byte signature block detected at 0x1FDF78-0x1FDFFF on 392203 images; proprietary, correction refused. No public flash multipoint CRC layout."
+    "notes": "Seed/key for EDC16C41 (4-byte) is measured (Security Access Code.md). There is no flash_write_segment and no logged UDS download session in the repo, so guided write stays off. The signature check is verify-only: no corrector, no re-signing, no bypass.",
+    "status": "report-only: RSA signature PASS/FAIL/UNKNOWN shown by edc16_sig.rs; correction refused."
   },
   "security_access": {
     "type": "UDS Service 0x27 seed-key",
@@ -40,86 +37,12 @@
     ]
   },
   "maps_and_xdf": {
-    "has_xdf": false,
-    "description": "No ready XDF in reference. Map addresses below are community-typical starting points for ZD30CRD EDC16C41 and are marked unverified; refine against your own dump. Scales/offsets are typical Bosch diesel values — verify on load.",
-    "eeprom": "EDC16C41 working eeprom (2 KB) - immobiliser, adaptations, coding data",
-    "refined_map_addrs": {
-      "driver_wish": {
-        "addr": "0x80000",
-        "typical_size": "16x16",
-        "scale": "0.1",
-        "offset": "0",
-        "unit": "mg/stroke",
-        "note": "unverified community typical"
-      },
-      "injection_quantity": {
-        "addr": "0x82000",
-        "typical_size": "16x16",
-        "scale": "0.1",
-        "offset": "0",
-        "unit": "mg/stroke",
-        "note": "unverified"
-      },
-      "boost_setpoint": {
-        "addr": "0xC0000",
-        "typical_size": "16x16",
-        "scale": "0.01",
-        "offset": "0",
-        "unit": "bar",
-        "note": "unverified"
-      },
-      "rail_pressure": {
-        "addr": "0xC2000",
-        "typical_size": "16x16",
-        "scale": "1",
-        "offset": "0",
-        "unit": "bar",
-        "note": "unverified"
-      },
-      "vgt_duty": {
-        "addr": "0xC4000",
-        "typical_size": "16x16",
-        "scale": "0.1",
-        "offset": "0",
-        "unit": "%",
-        "note": "unverified"
-      },
-      "smoke_limiter": {
-        "addr": "0xC6000",
-        "typical_size": "16x16",
-        "scale": "0.1",
-        "offset": "0",
-        "unit": "mg/stroke",
-        "note": "unverified"
-      },
-      "egr_map": {
-        "addr": "0xC8000",
-        "typical_size": "16x16",
-        "scale": "0.1",
-        "offset": "0",
-        "unit": "%",
-        "note": "unverified"
-      },
-      "torque_limiter": {
-        "addr": "0xCA000",
-        "typical_size": "16x1 or 16x16",
-        "scale": "1",
-        "offset": "0",
-        "unit": "Nm",
-        "note": "unverified"
-      },
-      "start_of_injection": {
-        "addr": "0xCC000",
-        "typical_size": "16x16",
-        "scale": "0.01",
-        "offset": "0",
-        "unit": "deg",
-        "note": "unverified"
-      }
-    },
-    "unverified": true
+    "has_xdf": true,
+    "description": "First-party XDF for SW 1037392203P493V642 only (306 tables scanned from the reference image; 9 confirmed, 24 probable, 273 unknown). Applied automatically when the cal-block SW id matches. Only the 9 corroborated tables are editable (in memory/export); every probable/unknown table is read-only. Other SW ids get no tables. The old 'community typical' addresses (0x80000, 0x82000, 0xC0000-0xCC000) were removed: on the reference image they are PowerPC code in the program block.",
+    "eeprom": "Not in the repo (EEPROM holds immobiliser data).",
+    "xdf_file": "reference/ecu_database/xdf/EDC16C41_1037392203P493V642.xdf"
   },
-  "notes": "Seed/key measured. Checksum is signature-based (report-only). No live write. Offline tools + identify only. Map hints expanded for offline editor starting points.",
+  "notes": "Seed/key measured. Checksum is an RSA block signature (report-only PASS/FAIL). No live write. Offline tools + identify only. Maps from the bundled SW 1037392203 XDF; unconfirmed tables are read-only.",
   "verified": {
     "identify": true,
     "seed_key": true,
@@ -411,7 +334,8 @@
     }
   },
   "sources": [
-    "No dump, logged session or cited document for this family in reference/. Catalog facts (vendor, protocol class, size) are general and unverified."
+    "reference/NissanPatrol_2010_EDC16C41_392203.bin: block headers, RSA signature layout, embedded public key and map structures checked on this image (v3.66.0).",
+    "reference/ecu_database/xdf/EDC16C41_1037392203P493V642.xdf: first-party scan of that image; names from free public EDC16/ZD30 guides cited in each table description."
   ],
   "hardware_tested": false,
   "capabilities": {
@@ -425,7 +349,7 @@
     },
     "checksum": {
       "status": "report_only",
-      "source": "Stock vs WinOLS-corrected 392203 differ in a 136-byte signature-like block at 0x1FDF78; the old CRC32 region table fails on every reference image. Correction refused."
+      "source": "RSA-1024 e=3 / MD5 block signatures verify on reference/NissanPatrol_2010_EDC16C41_392203.bin (edc16_sig.rs tests); a 1-byte cal edit FAILs. Verify-only: no private key, correction refused."
     },
     "seed_key": {
       "status": "reference_doc",
@@ -433,11 +357,11 @@
     },
     "write": {
       "status": "not_supported",
-      "source": "No flash_write_segment, no logged download session, signature block not understood. Write off."
+      "source": "No flash_write_segment, no logged download session, and the RSA block signature cannot be regenerated. Write off."
     },
     "map_hints": {
-      "status": "unverified",
-      "source": "Map addresses have no cited source (not from an XDF/A2L or a diffed dump). Confirm on your own dump before editing."
+      "status": "verified_dump",
+      "source": "Bundled XDF for SW 1037392203: every address checked inside cal block 0x1C0000-0x1FDF7B of reference/NissanPatrol_2010_EDC16C41_392203.bin; 9 tables corroborated by values/axes, the other 297 read-only. Not checked on any other SW."
     }
   }
 }

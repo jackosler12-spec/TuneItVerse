@@ -6,13 +6,14 @@ This folder holds files the TuneItVerse build, tests, or docs still use.
 
 - `ecu_database/` — family JSON packs and `index.json`, compiled into `src-tauri/src/ecu_database.rs`. See `ecu_database/README.md`.
 - `adapters/supported_adapters.json` — compiled in; also read by `python/ecu_scripting.py`.
+- `ecu_database/xdf/EDC16C41_1037392203P493V642.xdf` — first-party TunerPro XDF (306 tables) for Bosch EDC16C41 SW 1037392203P493V642, scanned from `NissanPatrol_2010_EDC16C41_392203.bin`. Every address and value comes from that image; names follow free public EDC16/ZD30 guides cited in each table description (no paid packs, A2L/DAMOS, WinOLS projects or GPL sources). Compiled in; MIT like the rest of the repo.
 - `fixtures/` — redacted ELM/OBDLink replay logs and a Car Scanner CSV sample, compiled into tests and the replay commands.
 - `Security Access Code.md` and `Code for Device.md` — project notes for the EDC16C41 UDS 0x27 path already implemented in `security.rs`. Not loaded at runtime.
 
 ## Test and runtime images
 
 - `LS1 PCM P01 12225074.bin` — stock 512 KB P01 OS 12225074 dump used by unit tests. Leave this file untouched.
-- `NissanPatrol_2010_EDC16C41_392203.bin` — 2 MB EDC16C41 image used by unit tests.
+- `NissanPatrol_2010_EDC16C41_392203.bin` — 2 MB EDC16C41 image (SW 1037392203P493V642) used by unit tests, the EDC16 XDF checks and the RSA signature tests.
 - `OS-12225074-512Kb-2001-2004.xdf` — encrypted TunerPro XDF; used by one test that checks the parser's error on encrypted files.
 - `PcmHammer_debugLog_20260504@180810.txt` — P01 backup protocol log used by a unit test. VIN, PCM serial, Windows username, and a personal save path were replaced with same-length placeholders in v3.65.0.
 
