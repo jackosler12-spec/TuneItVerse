@@ -171,6 +171,20 @@ const P10_JSON: &str = include_str!("../../reference/ecu_database/gm_p10.json");
 const P12_JSON: &str = include_str!("../../reference/ecu_database/gm_p12.json");
 const INDEX_JSON: &str = include_str!("../../reference/ecu_database/index.json");
 
+/// First-party XDF for Bosch EDC16C41 SW 1037392203P493V642, scanned from
+/// reference/NissanPatrol_2010_EDC16C41_392203.bin (see reference/README.md).
+const EDC16_392203_XDF: &str = include_str!("../../reference/ecu_database/xdf/EDC16C41_1037392203P493V642.xdf");
+/// SW id stored at cal-block+0x10 on the reference image.
+pub const EDC16_392203_SW: &str = "1037392203P493V642";
+/// Z-data addresses of the only tables whose purpose was corroborated on the
+/// reference dump (6 injector energising-time maps, 2 main SOI base maps,
+/// rail pressure setpoint). Every other table in the XDF is read-only.
+pub const EDC16_392203_EDITABLE_Z: &[usize] = &[
+    0x1D2298, 0x1D24DC, 0x1E6E86, 0x1E7152, 0x1E741E, 0x1E76EA, 0x1E79B6, 0x1E7C82, 0x1F7572,
+];
+/// EDC16C41 calibration block: header at 0x1C0000, signed range 0x1C0000-0x1FDF7B.
+pub const EDC16_CAL_BLOCK: (usize, usize) = (0x1C0000, 0x1FDF7B);
+
 /// (file name, embedded JSON) in load order. Order matters for size lookups.
 const DB_FILES: &[(&str, &str)] = &[
     ("p01_0411.json", P01_JSON), ("edc16c41_nissan_patrol.json", EDC16_JSON), ("gm_p59.json", P59_JSON),
@@ -498,6 +512,33 @@ pub fn tables_for_bin(data: &[u8]) -> AutoTablesResult {
             missing,
         };
     }
+    if let Some(sw) = edc16_cal_sw_id(data) {
+        if sw == EDC16_392203_SW {
+            return match edc16_392203_tables() {
+                Ok(tables) => {
+                    let editable = tables.iter().filter(|t| t.patch_blocked.is_none()).count();
+                    AutoTablesResult {
+                        note: format!(
+                            "EDC16C41 SW {}: {} tables from the bundled first-party XDF. {} confirmed tables are editable in memory/export only; {} probable/unknown tables are read-only. EDC16 checksum correction and write stay off.",
+                            sw, tables.len(), editable, tables.len() - editable
+                        ),
+                        pack: "edc16c41-1037392203-xdf".into(),
+                        located: tables.len(),
+                        missing: 0,
+                        tables,
+                    }
+                }
+                Err(e) => AutoTablesResult { tables: vec![], located: 0, missing: 0, pack: String::new(), note: format!("Bundled EDC16C41 XDF failed its checks ({}). No tables loaded.", e) },
+            };
+        }
+        return AutoTablesResult {
+            tables: vec![],
+            located: 0,
+            missing: 0,
+            pack: String::new(),
+            note: format!("EDC16C41 image with SW {}. The bundled map definitions are only for SW {}; no addresses are guessed. Load an XDF/A2L made for this SW.", if sw.is_empty() { "?".to_string() } else { sw }, EDC16_392203_SW),
+        };
+    }
     let size_tables = get_tables_for_bin_size(data.len());
     let n = size_tables.len();
     AutoTablesResult {
@@ -511,6 +552,64 @@ pub fn tables_for_bin(data: &[u8]) -> AutoTablesResult {
         missing: 0,
         tables: size_tables,
     }
+}
+
+/// SW id from an EDC16C41 calibration block header (magic FADECAFE CAFEAFFE at
+/// 0x1C003C, start word 0x1C0000 at 0x1C0034). None when the image is not laid out
+/// like that. Some("") when the header is there but the id is not readable ASCII.
+pub fn edc16_cal_sw_id(data: &[u8]) -> Option<String> {
+    let h = EDC16_CAL_BLOCK.0;
+    if data.len() != 2 * 1024 * 1024 { return None; }
+    if data[h + 0x3C..h + 0x44] != [0xFA, 0xDE, 0xCA, 0xFE, 0xCA, 0xFE, 0xAF, 0xFE] { return None; }
+    if data[h + 0x34..h + 0x38] != (h as u32).to_be_bytes() { return None; }
+    let raw = &data[h + 0x10..h + 0x30];
+    let end = raw.iter().position(|&b| b == 0).unwrap_or(raw.len());
+    let id = &raw[..end];
+    if id.iter().all(|b| b.is_ascii_alphanumeric()) { Some(String::from_utf8_lossy(id).into_owned()) } else { Some(String::new()) }
+}
+
+fn confidence_tag(description: &str) -> &'static str {
+    let d = description.trim_start();
+    if d.starts_with("[confirmed]") { "confirmed" } else if d.starts_with("[probable]") { "probable" } else { "unknown" }
+}
+
+/// Tables from the bundled EDC16C41 SW 1037392203 XDF. Fail-closed: any skipped item,
+/// any address outside the calibration block, or a "confirmed" table that is not on the
+/// corroborated list makes it read-only or rejects the pack.
+pub fn edc16_392203_tables() -> Result<Vec<TableDef>, String> {
+    let parsed = crate::xdf::parse_tunerpro_xdf(EDC16_392203_XDF)?;
+    if !parsed.skipped.is_empty() {
+        return Err(format!("{} XDF items skipped: {}", parsed.skipped.len(), parsed.skipped.join("; ")));
+    }
+    let (lo, hi) = EDC16_CAL_BLOCK;
+    let mut out = Vec::with_capacity(parsed.tables.len());
+    for mut t in parsed.tables {
+        let z = parse_hex_u32(&t.addr).ok_or_else(|| format!("{}: bad address {}", t.name, t.addr))? as usize;
+        let cell = match t.data_type.as_str() { "UBYTE" | "SBYTE" => 1, "ULONG" | "SLONG" | "FLOAT" => 4, _ => 2 };
+        let z_end = z + t.rows * t.cols * cell - 1;
+        let mut ranges = vec![(z, z_end)];
+        for ax in [t.x_axis.as_ref(), t.y_axis.as_ref()].into_iter().flatten() {
+            let a = parse_hex_u32(&ax.addr).ok_or_else(|| format!("{}: bad axis address {}", t.name, ax.addr))? as usize;
+            let w = match ax.data_type.as_str() { "UBYTE" | "SBYTE" => 1, "ULONG" | "SLONG" | "FLOAT" => 4, _ => 2 };
+            ranges.push((a, a + ax.count.max(1) * w - 1));
+        }
+        if ranges.iter().any(|&(a, b)| a < lo || b > hi) {
+            return Err(format!("{}: address outside calibration block 0x{:X}-0x{:X}", t.name, lo, hi));
+        }
+        let conf = confidence_tag(&t.description);
+        let corroborated = conf == "confirmed" && EDC16_392203_EDITABLE_Z.contains(&z);
+        if !corroborated {
+            if conf == "probable" { t.name = format!("PROBABLE: {}", t.name); }
+            if conf == "confirmed" { t.name = format!("UNCORROBORATED: {}", t.name); }
+            if t.patch_blocked.is_none() {
+                t.patch_blocked = Some(format!("{} table: purpose not confirmed on SW {}; read-only", conf, EDC16_392203_SW));
+            }
+        }
+        t.description = format!("{} [EDC16C41 SW {}; {}]", t.description, EDC16_392203_SW,
+            if t.patch_blocked.is_none() { "editable in memory/export only, write off" } else { "READ-ONLY" });
+        out.push(t);
+    }
+    Ok(out)
 }
 
 pub fn get_tables_for_bin_size(size: usize) -> Vec<TableDef> {
@@ -549,26 +648,8 @@ pub fn get_tables_for_bin_size(size: usize) -> Vec<TableDef> {
         ];
     }
 
-    if size == 2097152 {
-        return vec![
-            TableDef {
-                id: "driver-wish".into(),
-                name: "Driver Wish (Torque)".into(),
-                description: "UNVERIFIED hint (no cited source) — confirm on your own dump/XDF before editing".into(),
-                rows: 16, cols: 16, addr: "0x80000".into(), data_type: "UWORD".into(),
-                math: "x*0.1".into(), units: "Nm".into(), category: Some("Torque".into()),
-                row_major: true, msb: true, ..Default::default()
-            },
-            TableDef {
-                id: "inj-quantity".into(),
-                name: "Injection Quantity".into(),
-                description: "UNVERIFIED hint (no cited source) — confirm on your own dump/XDF before editing".into(),
-                rows: 16, cols: 16, addr: "0x82000".into(), data_type: "UWORD".into(),
-                math: "x*0.01".into(), units: "mm3".into(), category: Some("Fuel".into()),
-                row_major: true, msb: true, ..Default::default()
-            },
-        ];
-    }
+    // No 2 MB fallback: the old 0x80000 / 0x82000 hints land in EDC16C41 program code
+    // (PowerPC instructions on the reference image). EDC16C41 images use the bundled XDF.
 
     Vec::new()
 }
@@ -791,6 +872,65 @@ mod tests {
         assert!(!r.tables.is_empty());
         assert!(r.tables.iter().all(|t| t.description.starts_with("UNVERIFIED")));
         assert!(r.note.contains("UNVERIFIED"));
+    }
+
+    fn edc16_reference() -> Vec<u8> {
+        std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../reference/NissanPatrol_2010_EDC16C41_392203.bin")).unwrap()
+    }
+
+    #[test]
+    fn edc16_reference_gets_bundled_xdf_with_readonly_unconfirmed() {
+        let img = edc16_reference();
+        assert_eq!(edc16_cal_sw_id(&img).as_deref(), Some(EDC16_392203_SW));
+        let r = tables_for_bin(&img);
+        assert_eq!(r.pack, "edc16c41-1037392203-xdf", "{}", r.note);
+        assert_eq!(r.tables.len(), 306);
+        let editable: Vec<&TableDef> = r.tables.iter().filter(|t| t.patch_blocked.is_none()).collect();
+        assert_eq!(editable.len(), 9);
+        for t in &editable {
+            assert!(t.description.starts_with("[confirmed]"), "{}", t.name);
+            assert!(EDC16_392203_EDITABLE_Z.contains(&(parse_hex_u32(&t.addr).unwrap() as usize)));
+            assert!(!t.row_major, "EDC16 maps are stored X-major (column-major)");
+        }
+        for t in r.tables.iter().filter(|t| !t.description.starts_with("[confirmed]")) {
+            assert!(t.patch_blocked.is_some(), "{} must be read-only", t.name);
+            assert!(t.description.contains("READ-ONLY"));
+        }
+        assert_eq!(r.tables.iter().filter(|t| t.name.starts_with("PROBABLE: ")).count(), 24);
+        // Every address sits inside the signed calibration block and the old code addresses are gone.
+        for t in &r.tables {
+            let a = parse_hex_u32(&t.addr).unwrap() as usize;
+            assert!(a >= EDC16_CAL_BLOCK.0 && a <= EDC16_CAL_BLOCK.1);
+        }
+        assert!(!r.tables.iter().any(|t| t.addr == "0x80000" || t.addr == "0xC0000"));
+    }
+
+    #[test]
+    fn edc16_confirmed_maps_read_plausible_values() {
+        let img = edc16_reference();
+        let tables = edc16_392203_tables().unwrap();
+        let rail = tables.iter().find(|t| t.addr == "0x1F7572").unwrap();
+        let e = crate::xdf::extract_table(&img, rail);
+        let flat: Vec<f64> = e.values.iter().flatten().copied().collect();
+        let (lo, hi) = flat.iter().fold((f64::MAX, f64::MIN), |(a, b), &v| (a.min(v), b.max(v)));
+        assert!((lo - 320.0).abs() < 1e-6 && (hi - 1600.0).abs() < 1e-6, "rail setpoint 320..1600 bar, got {}..{}", lo, hi);
+        let inj = tables.iter().find(|t| t.addr == "0x1E6E86").unwrap();
+        let e = crate::xdf::extract_table(&img, inj);
+        // Energising time rises with injected quantity (rows) at every rail pressure (column).
+        for c in 0..inj.cols {
+            for r in 1..inj.rows { assert!(e.values[r][c] >= e.values[r - 1][c]); }
+        }
+    }
+
+    #[test]
+    fn edc16_other_sw_gets_no_guessed_tables() {
+        let mut img = edc16_reference();
+        img[0x1C0010..0x1C001A].copy_from_slice(b"1037999999");
+        let r = tables_for_bin(&img);
+        assert!(r.tables.is_empty());
+        assert!(r.note.contains("no addresses are guessed"));
+        let e = get_ecu_by_family("EDC16C41").unwrap();
+        assert!(e.maps_and_xdf.refined_map_addrs.is_none(), "program-block addresses removed");
     }
 
     #[test]

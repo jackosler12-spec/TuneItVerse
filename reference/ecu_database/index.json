@@ -17,7 +17,7 @@
       "display_name": "Bosch EDC16C41 Nissan Patrol GU V Wagon (23710-VS43B / ZD30CRD variants) — vehicle mapping unconfirmed",
       "bin_size_bytes": 2097152,
       "primary_protocol": "CAN/KWP",
-      "status": "identify: verified_dump, read: not_supported, checksum: report_only, seed_key: reference_doc, write: not_supported, map_hints: unverified"
+      "status": "identify: verified_dump, read: not_supported, checksum: report_only, seed_key: reference_doc, write: not_supported, map_hints: verified_dump"
     },
     {
       "id": "GM_P59",

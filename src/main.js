@@ -1894,6 +1894,22 @@ async function validateCurrentBinChecksums() {
   } catch (e) {
     if (cs) cs.textContent = 'CS error: ' + e;
   }
+  await showEdc16Signature();
+}
+
+// Report-only EDC16 RSA block signature: PASS / FAIL / UNKNOWN. Nothing is corrected or re-signed.
+async function showEdc16Signature() {
+  const old = document.getElementById('tiv-edc16-sig');
+  if (!currentBin || currentBin.length !== 2097152) { if (old) old.remove(); return; }
+  try {
+    const r = parseMaybe(await invokeCmd('edc16_signature_report_cmd', { data: Array.from(currentBin) }));
+    const signed = (r && Array.isArray(r.blocks) ? r.blocks : []).filter((b) => b.signature_at != null);
+    if (!signed.length) { if (old) old.remove(); return; }
+    const parts = signed.map((b) => b.block + ' ' + b.status);
+    banner('tiv-edc16-sig', 'EDC16 signature: ' + r.overall + ' (' + parts.join(', ') + '). Report-only: no correction, EDC16 write stays off.');
+  } catch (e) {
+    banner('tiv-edc16-sig', 'EDC16 signature: UNKNOWN (' + e + ')');
+  }
 }
 
 async function savePatchedBin() {
@@ -2520,7 +2536,7 @@ function setupAll() {
   pollHealth();
   if (healthTimer) clearInterval(healthTimer);
   healthTimer = setInterval(pollHealth, 2500);
-  console.log('TuneItVerse UI v3.65.0');
+  console.log('TuneItVerse UI v3.66.0');
 }
 
 setupNav();

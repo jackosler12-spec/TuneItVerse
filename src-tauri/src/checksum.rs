@@ -474,6 +474,10 @@ pub fn validate_bin_checksums_summary(data: &[u8]) -> Result<String, String> {
         let status = if r.is_valid { "OK" } else { "BAD" };
         summary += &format!("  {} @0x{:06X}: orig=0x{:08X} corr=0x{:08X} [{}] (was valid: {})\n", status, r.cs_offset, r.original_cs, r.corrected_cs, r.method, r.was_valid);
     }
+    if data.len() == EDC16_FLASH_SIZE {
+        // Report-only RSA block signature check (verify-only; nothing is corrected).
+        summary += &crate::edc16_sig::summary_lines(&crate::edc16_sig::check(data));
+    }
     Ok(summary)
 }
 
@@ -502,6 +506,8 @@ pub(crate) mod tests {
         assert!(correct_checksums(&d).is_err());
         // The old region table really does fail on the stock image.
         assert!(EDC16_CRC32_REGIONS.iter().all(|reg| !validate_crc32_region(&d, reg)));
+        // The summary shows the report-only RSA signature result.
+        assert!(validate_bin_checksums_summary(&d).unwrap().contains("EDC16 RSA block signature: PASS"));
     }
     /// Test helper: rewrite only the OS segment CS word so the image's OS checksum validates.
     pub(crate) fn p01_os_cs_fix(d: &mut [u8]) -> bool {

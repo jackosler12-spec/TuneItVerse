@@ -1,4 +1,4 @@
-// TuneItVerse lib.rs — Tauri entry + command surface (v3.65.0)
+// TuneItVerse lib.rs — Tauri entry + command surface (v3.66.0)
 #![allow(unused_imports, dead_code, non_snake_case)]
 
 pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -13,6 +13,7 @@ mod cs_guard;
 mod defpack;
 mod dtc;
 mod ecu_database;
+mod edc16_sig;
 mod file_dialog;
 mod flash;
 mod j2534;
