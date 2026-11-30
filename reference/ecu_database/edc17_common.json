@@ -36,20 +36,70 @@
   },
   "maps_and_xdf": {
     "has_xdf": false,
-    "description": "Community starting maps for IQ, driver wish, boost, rail, smoke limiters, EGR. Addresses vary heavily by software version — always verify with your bin. Auto-load uses refined starting addresses; expand with personal verified dumps.",
+    "description": "Unverified community-typical starting addresses for offline map editor on EDC17 diesel. Confirm against your own dump. Typical Bosch diesel scales.",
     "refined_map_addrs": {
-      "driver_wish": "0x80000",
-      "injection_quantity": "0x82000",
-      "boost_setpoint": "0xC0000",
-      "rail_pressure": "0xC2000",
-      "smoke_limiter": "0xC6000",
-      "egr_map": "0xC8000",
-      "vgt_duty": "0xCA000"
-    }
+      "driver_wish": {
+        "addr": "0x80000",
+        "typical_size": "16x16",
+        "scale": "0.1",
+        "offset": "0",
+        "unit": "mg/stroke",
+        "note": "unverified community typical"
+      },
+      "injection_quantity": {
+        "addr": "0x82000",
+        "typical_size": "16x16",
+        "scale": "0.1",
+        "offset": "0",
+        "unit": "mg/stroke",
+        "note": "unverified"
+      },
+      "boost_setpoint": {
+        "addr": "0xC0000",
+        "typical_size": "16x16",
+        "scale": "0.01",
+        "offset": "0",
+        "unit": "bar",
+        "note": "unverified"
+      },
+      "rail_pressure": {
+        "addr": "0xC2000",
+        "typical_size": "16x16",
+        "scale": "1",
+        "offset": "0",
+        "unit": "bar",
+        "note": "unverified"
+      },
+      "smoke_limiter": {
+        "addr": "0xC6000",
+        "typical_size": "16x16",
+        "scale": "0.1",
+        "offset": "0",
+        "unit": "mg/stroke",
+        "note": "unverified"
+      },
+      "egr_map": {
+        "addr": "0xC8000",
+        "typical_size": "16x16",
+        "scale": "0.1",
+        "offset": "0",
+        "unit": "%",
+        "note": "unverified"
+      },
+      "vgt_duty": {
+        "addr": "0xCA000",
+        "typical_size": "16x16",
+        "scale": "0.1",
+        "offset": "0",
+        "unit": "%",
+        "note": "unverified"
+      }
+    },
+    "unverified": true
   },
-  "notes": "Fully operational in v0.8.0 for industry-leading DIY. Protocol ready via existing CAN/UDS multi-frame. Checksum and exact maps require per-software verification from personal dumps. Expands DIY coverage beyond EDC16/P01 without commercial lock-in. Safe guided pipeline + table editor fully supported.",
+  "notes": "Offline map editor starting points expanded for diesel maps. Protocol scaffolding for UDS exists. Checksum and write remain report-only / not supported until personal dumps provide measured layouts. Hardware untested.",
   "sources": [
-    "No dump, logged session or cited document for this family in reference/. Catalog facts (vendor, protocol class, size) are general and unverified."
+    "No dump, logged session or cited document for this family in reference/. Catalog facts (vendor, protocol class, size) are general and unverified. Map addresses are community-typical placeholders."
   ],
   "hardware_tested": false,
   "capabilities": {
@@ -75,7 +125,7 @@
     },
     "map_hints": {
       "status": "unverified",
-      "source": "Placeholder addresses carried from earlier catalog passes. No cited source; they are NOT from a dump or definition file. Confirm against your own dump + XDF/A2L before editing."
+      "source": "Structured community-typical addresses added for offline starting points. No cited source from dump/XDF. Confirm on your own image."
     }
   }
 }
