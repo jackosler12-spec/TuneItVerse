@@ -183,7 +183,8 @@ pub struct NissanDidDecode {
 
 /// The only Nissan DIDs with a decode: the 8 confirmed on the reference Patrol GU
 /// ZD30CRD (cal ID 0VS43B) by fitting each DID against the standard Mode 01 PID (or
-/// ATRV) sampled in the same Car Scanner polling loop (3,236 loops, 7 sessions).
+/// ATRV) sampled in the same Car Scanner polling loop (v3.67: 3,236 loops, 7 sessions;
+/// v3.68 re-check of 1107 and the 1132/1133 roles: ~6,300 loops, 15 sessions).
 /// The 7 probable and 17 unknown DIDs are deliberately left raw.
 /// Not checked on any other vehicle or calibration.
 pub const PATROL_CONFIRMED_DECODES: [NissanDidDecode; 8] = [
@@ -193,12 +194,12 @@ pub const PATROL_CONFIRMED_DECODES: [NissanDidDecode; 8] = [
         evidence: "vs PID 0D: slope 1.999, r 0.9994, RMSE 1.1 km/h (n 2939)." },
     NissanDidDecode { did: 0x1105, name: "Battery voltage (scale provisional)", units: "V", scale: 0.08, offset: 0.0,
         evidence: "vs adapter ATRV: r 0.92 over 13.2-14.3 V only; ATRV reads about 0.1 V higher. Meaning confirmed, scale provisional." },
-    NissanDidDecode { did: 0x1107, name: "Manifold pressure (approximate fit)", units: "kPa", scale: 1.30, offset: 3.2,
-        evidence: "Empirical fit vs PID 0B on steady rows: slope 1.30, intercept 3.3, r 0.992, RMSE 1.8 kPa (n 858). Approximate; top of range unchecked." },
-    NissanDidDecode { did: 0x1132, name: "Rail pressure A", units: "MPa", scale: 2.0, offset: 0.0,
-        evidence: "vs PID 23 on steady rows: 2.007 MPa/count, r 0.998 (n 644). One of 1132/1133 is likely target and one actual; which is not known." },
-    NissanDidDecode { did: 0x1133, name: "Rail pressure B", units: "MPa", scale: 2.0, offset: 0.0,
-        evidence: "vs PID 23 on steady rows: 1.992 MPa/count, r 0.998 (n 617). One of 1132/1133 is likely target and one actual; which is not known." },
+    NissanDidDecode { did: 0x1107, name: "Manifold pressure (approximate fit)", units: "kPa", scale: 1.34, offset: 0.0,
+        evidence: "Empirical fit vs PID 0B on time-aligned steady rows (15 sessions): free fit 1.339x+0.4, r 0.998. raw*1.34: RMSE 1.14 kPa (n 1057) vs 1.21 for the old 1.30x+3.2; at raw >= 100 (boost) bias -0.4 vs -2.2 kPa, RMSE 2.2 vs 3.1. Engine off raw 75 = 100 kPa baro." },
+    NissanDidDecode { did: 0x1132, name: "Rail pressure target", units: "MPa", scale: 2.0, offset: 0.0,
+        evidence: "raw*2 vs PID 23: r 0.997. Behaves as the setpoint: holds 17 (34 MPa) in all 14 engine-off reads while PID 23 reads 0.5-1.5 MPa; on 20 Feb it sits up to 50 MPa from 1133 and PID 23 in the same request; smoother than 1133 at idle in 7 of 9 sessions. No time lead is measurable at ~1.2 s per loop." },
+    NissanDidDecode { did: 0x1133, name: "Rail pressure actual", units: "MPa", scale: 2.0, offset: 0.0,
+        evidence: "raw*2 vs PID 23 (rail sensor): r 0.9995. Reads 0 with PID 23 at 0.5-1.5 MPa after engine stop, and tracks PID 23 (RMSE 1.4 MPa) on 20 Feb when 1132 does not. Its next-loop change follows (1132 - 1133) in 8 of 9 sessions (weak, pooled r 0.08)." },
     NissanDidDecode { did: 0x120C, name: "Engine speed (fine)", units: "rpm", scale: 0.390625, offset: 0.0,
         evidence: "vs PID 0C on steady rows: slope 0.390, r 0.999, RMSE 31 rpm (n 1083). Exactly 2x DID 120D raw." },
     NissanDidDecode { did: 0x120D, name: "Engine speed", units: "rpm", scale: 0.78125, offset: 0.0,
@@ -675,7 +676,7 @@ mod tests {
             (0x1101, 0x54, 44.0),           // 84 - 40 C
             (0x1102, 0x0E, 28.0),           // 14 * 2 km/h
             (0x1105, 0xB1, 14.16),          // 177 * 0.08 V
-            (0x1107, 0x60, 128.0),          // 96 * 1.30 + 3.2 kPa
+            (0x1107, 0x4B, 100.5),          // 75 * 1.34 kPa (engine-off baro read 100 kPa)
             (0x1132, 0x11, 34.0),           // 17 * 2 MPa (idle)
             (0x1133, 0x40, 128.0),          // 64 * 2 MPa
             (0x120C, 0x0780, 750.0),        // 1920 * 0.390625 rpm
@@ -686,14 +687,16 @@ mod tests {
             assert!((v - want).abs() < 1e-9, "{id:04X}: {v} != {want}");
         }
         assert_eq!(PATROL_CONFIRMED_DECODES.len(), 8);
-        // Rail pair is labelled A/B, never target/actual; MAP is labelled approximate.
-        assert_eq!(nissan_did_decode(0x1132).unwrap().name, "Rail pressure A");
-        assert_eq!(nissan_did_decode(0x1133).unwrap().name, "Rail pressure B");
+        // Rail roles from the v3.68 re-check; MAP stays labelled as an approximate fit.
+        assert_eq!(nissan_did_decode(0x1132).unwrap().name, "Rail pressure target");
+        assert_eq!(nissan_did_decode(0x1133).unwrap().name, "Rail pressure actual");
         for d in &PATROL_CONFIRMED_DECODES {
-            assert!(!d.name.to_ascii_lowercase().contains("target") && !d.name.to_ascii_lowercase().contains("actual"));
             assert!(PATROL_ZD30_SUPPORTED_IDS.contains(&d.did));
         }
-        assert!(nissan_did_decode(0x1107).unwrap().name.contains("approximate"));
+        let map = nissan_did_decode(0x1107).unwrap();
+        assert!(map.name.contains("approximate"));
+        assert_eq!((map.scale, map.offset), (1.34, 0.0));
+        assert!((decode_nissan_value(0x1107, 0x99).unwrap() - 205.02).abs() < 1e-9); // top raw seen (153)
         // Probable and unknown DIDs get no decode.
         for id in [0x1104u16, 0x1106, 0x111C, 0x111E, 0x1207, 0x1208, 0x130E, 0x1117, 0x1129, 0x1146, 0x1147, 0x121C] {
             assert!(nissan_did_decode(id).is_none() && decode_nissan_value(id, 1).is_none(), "{id:04X}");
