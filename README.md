@@ -18,6 +18,8 @@ npm run build    # release desktop binary + copy TuneItVerse.exe to this folder
 
 After every release build, `TuneItVerse.exe` is copied to the repository root (this folder). Double-click that file to run the current version.
 
+**v3.69.0**: Industry polish pass. Expanded ECU database map catalog completeness for existing families, refined offline operational status, version sync. Hardware paths still untested. Experimental write remains off by default.
+
 **v3.65.0**: Unused and licence-problematic files were removed from `reference/`. The PcmHammer debug log used by tests was scrubbed of VIN, serial and username. Offline tools are unchanged. Hardware paths still untested.
 
 **v3.63.0**: Enhanced bench CLI with string extraction for better OS/part number identification from dumps. Offline tools remain fully operational. Hardware paths still untested.
@@ -43,22 +45,13 @@ Live data over ELM327/OBDLink reads the ECU's Mode 01 support masks first and po
 
 Data Logging can import a CSV (including Car Scanner's long `SECONDS;PID;VALUE` export; GPS columns are dropped), replay it, and cite logged STFT/LTFT percent. That report does not emit a calibration value. Compare lists changed ranges, and a three-way report classifies stock, the working tune, and a third dump. None of these paths writes a calibration.
 
-## Current status (v3.65.0)
+## Current status (v3.69.0)
 
+- v3.69.0: Industry polish. Expanded map catalog completeness in the ECU database for supported families. Offline tools fully operational for BIN/XDF/A2L, logging, scripts, checksums (P01), seed/key (GM/EDC16C41). Experimental P01 write remains off by default and untested on hardware. EDC16 write off (report-only signature). Not hardware-tested.
 - v3.68.0: Nissan Patrol Mode 22 re-check on about 6,300 loops over 15 sessions. 1132 is now labelled "Rail pressure target" and 1133 "Rail pressure actual" (both raw×2 MPa). 1107 MAP refitted to ≈ raw×1.34 kPa (still an approximate fit). No new decodes; 1207 and 1106 stay raw. Not hardware-tested.
 - v3.67.0: Nissan Patrol (cal ID 0VS43B) Mode 22 decode for the 8 DIDs confirmed against standard OBD readings: 1101 coolant (raw−40 °C), 1102 speed (raw×2 km/h), 120D/120C engine speed (raw×0.78125 / ×0.390625 rpm), 1132/1133 rail pressure A/B (raw×2 MPa; which is target vs actual is unknown), 1107 MAP (≈raw×1.30+3.2 kPa, approximate fit), 1105 battery (raw×0.08 V, scale provisional). The other 24 DIDs stay raw with meaning unknown. Read-only diagnostics; not hardware-tested by the app.
 - v3.66.0: EDC16C41 SW 1037392203 map definitions (bundled first-party XDF; 9 corroborated tables editable in memory/export, 297 probable/unknown read-only) and a report-only RSA-1024/MD5 block signature check (PASS on the stock reference image, FAIL after a 1-byte cal edit). The old EDC16C41 map hints (0x80000, 0xC0000…) were removed: they point at PowerPC code in the program block. EDC16 checksum correction and write stay off. Not hardware-tested.
 - v3.65.0: `reference/` cleanup. 161 unused or licence-problematic files were deleted (Universal Patcher / PCM Hammer C# and XML, TunerPro MDBs, vendor DLLs, unused kernels, personal EDC16 working images, a tuner-modified WinOLS bin). The PcmHammer debug log was scrubbed in place (same-length placeholders; one VPW read-frame block sum recomputed). Five still-used third-party files remain; deleted blobs still exist in git history. No flash or write-gate changes. Not hardware-tested.
-- v3.63.0: Enhanced bench tools for string extraction and identification. Version sync across package.json, Cargo, tauri.conf, installer. Offline operational completeness confirmed for supported features. Not hardware-tested.
-- v3.62.1: Build fixed (duplicate command macros, ME7 borrow error, unregistered commands, version sync). A bulk Mode 23 dump is `PartialDidOnly` again and the write gate refuses it. Only the P01 Mode 3C verified read-back gives `FullImage`. Not hardware-tested.
-- v3.62.0: Value sheet lists extracted cell changes for every loaded table. An address that does not resolve is not compared, and no placeholder number is shown. Cell delta uses the same refusal. Not hardware-tested. Installers stay unsigned unless a certificate is configured.
-- v3.59.0: Trim report cites logged trim percent and does not emit a multiplier. Map-from-log names the mean RPM/MAP bin `mean_cell`. Flash and live-compare errors stay in their own words instead of a `Not connected:` prefix. Compare prints a three-way stock / tune / other report and does not patch a BIN. Not hardware-tested. Installers stay unsigned unless a certificate is configured.
-- v3.58.0: STFT accept is one cell at a time. Dashboard hit cells select the open map cell. Backup, Nissan scan, and guided flash can be cancelled, and a cancel is not a success. Workspace export/import keeps stock, tune, definition, log, notes, and the capability snapshot in the same JSON file. The log explainer cites rows and does not emit a calibration value. Installers can be signed only when a certificate is configured; this release is unsigned. Not hardware-tested.
-- v3.57.0: Connect can open a checked-in ELM trace as a replay fixture. Status says replay, not a vehicle. Flash write, unlock, and DTC clear stay refused. Not hardware-tested.
-- v3.56.0: Maps shows definition coverage (editable, read-only, skipped). Compare writes a change report with table names and exports it as text. Neither path writes a BIN. Not hardware-tested.
-- v3.55.0: DTC read, freeze frame, and live verify fail closed. A disconnected adapter is an error, not an empty code list or a soft "verify note". Not hardware-tested.
-- v3.51.0: Live Dashboard view — gauges, time-series chart, X/Y scatter and hits-per-map-cell grid from the logger buffer (Mode 01 / imported CSV). Read-only, not hardware-tested.
-
 
 This is the honest summary. [COMPLETION.md](COMPLETION.md) has the full log, and the in-app **Capabilities** page shows the per-family matrix with a source for every status.
 
