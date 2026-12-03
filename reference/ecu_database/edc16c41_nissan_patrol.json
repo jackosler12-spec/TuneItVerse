@@ -13,10 +13,18 @@
   "hardware": "Bosch EDC16C41 diesel ECU",
   "protocol": "CAN @ 500 kbps + KWP2000 / UDS (ISO 15765)",
   "bin_size_bytes": 2097152,
+  "flash_write_segment": {
+    "name": "calibration",
+    "start": "0x1C0000",
+    "length": "0x3E000",
+    "image_size": 2097152,
+    "source": "Block header on reference/NissanPatrol_2010_EDC16C41_392203.bin: calibration 0x1C0000-0x1FDFFF",
+    "note": "Enables bulk Mode 23 read of the calibration region. Guided write remains not_supported: RSA-1024 signature cannot be regenerated."
+  },
   "flash_memory_map": {
     "full_flash": "2 MB (2097152 bytes): reference/NissanPatrol_2010_EDC16C41_392203.bin (SW 1037392203P493V642)",
     "blocks": "From the image's own block headers (magic FADECAFE CAFEAFFE at block+0x3C): program 0x040000-0x19FFFF (RSA signature @0x19FF7C), empty 0x1A0000-0x1BFFFF (unsigned), calibration 0x1C0000-0x1FDFFF (signed range 0x1C0000-0x1FDF7B, RSA signature @0x1FDF7C).",
-    "calibration_region": "0x1C0000-0x1FDFFF on SW 1037392203. Exact flash segment for live write is unknown; no flash_write_segment in this entry."
+    "calibration_region": "0x1C0000-0x1FDFFF on SW 1037392203. flash_write_segment added for bulk read of cal region."
   },
   "checksum": {
     "type": "report-only RSA-1024 block signature (e=3, MD5)",
@@ -24,7 +32,7 @@
     "reference_files": [
       "NissanPatrol_2010_EDC16C41_392203.bin"
     ],
-    "notes": "Seed/key for EDC16C41 (4-byte) is measured (Security Access Code.md). There is no flash_write_segment and no logged UDS download session in the repo, so guided write stays off. The signature check is verify-only: no corrector, no re-signing, no bypass.",
+    "notes": "Seed/key for EDC16C41 (4-byte) is measured (Security Access Code.md). flash_write_segment is present for read only. Guided write stays off. The signature check is verify-only: no corrector, no re-signing, no bypass.",
     "status": "report-only: RSA signature PASS/FAIL/UNKNOWN shown by edc16_sig.rs; correction refused."
   },
   "security_access": {
@@ -42,7 +50,7 @@
     "eeprom": "Not in the repo (EEPROM holds immobiliser data).",
     "xdf_file": "reference/ecu_database/xdf/EDC16C41_1037392203P493V642.xdf"
   },
-  "notes": "Seed/key measured. Checksum is an RSA block signature (report-only PASS/FAIL). No live write. Offline tools + identify only. Maps from the bundled SW 1037392203 XDF; unconfirmed tables are read-only.",
+  "notes": "Seed/key measured. Checksum is an RSA block signature (report-only PASS/FAIL). No live write. Offline tools + identify only. Maps from the bundled SW 1037392203 XDF; unconfirmed tables are read-only. Bulk Mode 23 can target cal region via flash_write_segment.",
   "verified": {
     "identify": true,
     "seed_key": true,
@@ -369,8 +377,8 @@
       "source": "2 MB size + strings on reference/NissanPatrol_2010_EDC16C41_392203.bin. Live Patrol cal ID 0VS43B is a candidate only; ECU-to-vehicle mapping unconfirmed."
     },
     "read": {
-      "status": "not_supported",
-      "source": "UDS 0x23 bulk-read scaffolding exists in code but no UI path and no logged EDC16 read session in reference/."
+      "status": "unverified",
+      "source": "UDS 0x23 bulk-read scaffolding exists; flash_write_segment now provides cal start 0x1C0000 for Mode 23 windows. No logged EDC16 read session in reference/. Not hardware-tested."
     },
     "checksum": {
       "status": "report_only",
@@ -382,7 +390,7 @@
     },
     "write": {
       "status": "not_supported",
-      "source": "No flash_write_segment, no logged download session, and the RSA block signature cannot be regenerated. Write off."
+      "source": "RSA block signature cannot be regenerated. flash_write_segment is read-only. No logged download session. Write off."
     },
     "map_hints": {
       "status": "verified_dump",
