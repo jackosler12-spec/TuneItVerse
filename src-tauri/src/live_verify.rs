@@ -162,8 +162,8 @@ mod family_plan_tests {
     #[test]
     fn known_families_plan() {
         assert_eq!(live_address_plan("P01_0411").unwrap(), (0x8000, LiveProto::GmVpw));
-        // No authoritative EDC16C41 segment in the repo → refused.
-        assert!(live_address_plan("EDC16C41").is_err());
+        // EDC16C41 now has cal segment from DB for bulk read of calibration region.
+        assert_eq!(live_address_plan("EDC16C41").unwrap(), (0x1C0000, LiveProto::BoschUdsKwp));
         // No DB address entry → refused (was hardcoded 0x18000).
         assert!(live_address_plan("ME7_COMMON").is_err());
     }
@@ -177,6 +177,7 @@ mod family_plan_tests {
 /// Attempt a full-image bulk dump via repeated UDS Mode 23 (ReadMemoryByAddress).
 /// Chunks of 128 bytes. Returns Ok(full_image) only if every chunk succeeds and total == expected_len.
 /// Otherwise Err with reason. Honest: many ECUs refuse large ranges or require programming session + unlock.
+/// For EDC16C41 this targets the calibration block starting at 0x1C0000.
 pub fn bulk_mode23_dump(
     port: &mut Box<dyn SerialPort + Send>,
     ecu_family: &str,
