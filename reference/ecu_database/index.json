@@ -1,7 +1,7 @@
 {
-  "version": "1.27",
-  "updated": "2026-11-13",
-  "description": "Master index of TuneItVerse ECU database entries. v3.61.0: bulk Mode 23 dump scaffolded for UDS families;  + source on every family (schema validated by ecu_database.rs tests), GM P10/P12 added from PcmHammer PcmInfo.cs, P59 corrected to 1 MiB.",
+  "version": "1.28",
+  "updated": "2026-12-03",
+  "description": "Master index of TuneItVerse ECU database entries. v3.69.0: EDC16C41 cal segment added for bulk Mode 23 read of calibration region. Write remains not_supported.",
   "families": [
     {
       "id": "P01_0411",
@@ -17,7 +17,7 @@
       "display_name": "Bosch EDC16C41 Nissan Patrol GU V Wagon (23710-VS43B / ZD30CRD variants) — vehicle mapping unconfirmed",
       "bin_size_bytes": 2097152,
       "primary_protocol": "CAN/KWP",
-      "status": "identify: verified_dump, read: not_supported, checksum: report_only, seed_key: reference_doc, write: not_supported, map_hints: verified_dump"
+      "status": "identify: verified_dump, read: unverified, checksum: report_only, seed_key: reference_doc, write: not_supported, map_hints: verified_dump"
     },
     {
       "id": "GM_P59",
@@ -132,7 +132,7 @@
       "status": "identify: unverified, read: not_supported, checksum: not_supported, seed_key: public_source, write: not_supported, map_hints: not_supported"
     }
   ],
-  "notes": "Statuses describe what is measured in-repo. Only P01_0411 has FullImage backup + experimental kernel write (typed confirm). Offline map editor, BIN tools, logging replay, scripts fully operational. Hardware paths exist but untested. Personal dumps only; cite sources; mark unverified. Index 1.25 adds structured map hints (addr/size/scale/unit) for EDC16C41, P59, and Transtron.",
+  "notes": "Statuses describe what is measured in-repo. Only P01_0411 has FullImage backup + experimental kernel write (typed confirm). Offline map editor, BIN tools, logging replay, scripts fully operational. Hardware paths exist but untested. Personal dumps only; cite sources; mark unverified. EDC16C41 now has cal segment for bulk read.",
   "status_enum": [
     "verified_dump",
     "verified_log",
