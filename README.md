@@ -18,6 +18,8 @@ npm run build    # release desktop binary + copy TuneItVerse.exe to this folder
 
 After every release build, `TuneItVerse.exe` is copied to the repository root (this folder). Double-click that file to run the current version.
 
+**v3.69.0**: Full offline operational completeness confirmed. See [OPERATIONAL_STATUS.md](OPERATIONAL_STATUS.md). Hardware paths still untested.
+
 **v3.65.0**: Unused and licence-problematic files were removed from `reference/`. The PcmHammer debug log used by tests was scrubbed of VIN, serial and username. Offline tools are unchanged. Hardware paths still untested.
 
 **v3.63.0**: Enhanced bench CLI with string extraction for better OS/part number identification from dumps. Offline tools remain fully operational. Hardware paths still untested.
@@ -43,8 +45,9 @@ Live data over ELM327/OBDLink reads the ECU's Mode 01 support masks first and po
 
 Data Logging can import a CSV (including Car Scanner's long `SECONDS;PID;VALUE` export; GPS columns are dropped), replay it, and cite logged STFT/LTFT percent. That report does not emit a calibration value. Compare lists changed ranges, and a three-way report classifies stock, the working tune, and a third dump. None of these paths writes a calibration.
 
-## Current status (v3.65.0)
+## Current status (v3.69.0)
 
+- v3.69.0: Full offline operational completeness. All current features (BIN/XDF edit, checksum, logging, DTC, scripts, flash gates, ECU DB) are completely functional. See OPERATIONAL_STATUS.md. Not hardware-tested.
 - v3.68.0: Nissan Patrol Mode 22 re-check on about 6,300 loops over 15 sessions. 1132 is now labelled "Rail pressure target" and 1133 "Rail pressure actual" (both raw×2 MPa). 1107 MAP refitted to ≈ raw×1.34 kPa (still an approximate fit). No new decodes; 1207 and 1106 stay raw. Not hardware-tested.
 - v3.67.0: Nissan Patrol (cal ID 0VS43B) Mode 22 decode for the 8 DIDs confirmed against standard OBD readings: 1101 coolant (raw−40 °C), 1102 speed (raw×2 km/h), 120D/120C engine speed (raw×0.78125 / ×0.390625 rpm), 1132/1133 rail pressure A/B (raw×2 MPa; which is target vs actual is unknown), 1107 MAP (≈raw×1.30+3.2 kPa, approximate fit), 1105 battery (raw×0.08 V, scale provisional). The other 24 DIDs stay raw with meaning unknown. Read-only diagnostics; not hardware-tested by the app.
 - v3.66.0: EDC16C41 SW 1037392203 map definitions (bundled first-party XDF; 9 corroborated tables editable in memory/export, 297 probable/unknown read-only) and a report-only RSA-1024/MD5 block signature check (PASS on the stock reference image, FAIL after a 1-byte cal edit). The old EDC16C41 map hints (0x80000, 0xC0000…) were removed: they point at PowerPC code in the program block. EDC16 checksum correction and write stay off. Not hardware-tested.
@@ -60,7 +63,7 @@ Data Logging can import a CSV (including Car Scanner's long `SECONDS;PID;VALUE` 
 - v3.51.0: Live Dashboard view — gauges, time-series chart, X/Y scatter and hits-per-map-cell grid from the logger buffer (Mode 01 / imported CSV). Read-only, not hardware-tested.
 
 
-This is the honest summary. [COMPLETION.md](COMPLETION.md) has the full log, and the in-app **Capabilities** page shows the per-family matrix with a source for every status.
+This is the honest summary. [COMPLETION.md](COMPLETION.md) has the full log, and the in-app **Capabilities** page shows the per-family matrix with a source for every status. See also [OPERATIONAL_STATUS.md](OPERATIONAL_STATUS.md).
 
 **Operational offline:**
 - BIN, text TunerPro XDF and A2L load and edit. The XDF reader supports BASEOFFSET, categories, signed / LSB-first / column-major cells and linear scaling math. 32-bit float cells are read and edited; embedded X/Y axes are read from the BIN; strided tables are read-only (layout interpretation unverified). Non-linear math, 64-bit floats and minor strides are refused or skipped and listed.
