@@ -1,7 +1,7 @@
 {
-  "version": "1.27",
-  "updated": "2026-11-13",
-  "description": "Master index of TuneItVerse ECU database entries. v3.61.0: bulk Mode 23 dump scaffolded for UDS families;  + source on every family (schema validated by ecu_database.rs tests), GM P10/P12 added from PcmHammer PcmInfo.cs, P59 corrected to 1 MiB.",
+  "version": "1.28",
+  "updated": "2026-12-05",
+  "description": "Master index of TuneItVerse ECU database entries. v3.69.0: adaptive bulk Mode 23 dump (retries + fallback chunk size) for UDS families;  + source on every family (schema validated by ecu_database.rs tests), GM P10/P12 added from PcmHammer PcmInfo.cs, P59 corrected to 1 MiB.",
   "families": [
     {
       "id": "P01_0411",

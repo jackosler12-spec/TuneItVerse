@@ -1,6 +1,6 @@
 [package]
 name = "TuneItVerse"
-version = "3.68.0"
+version = "3.69.0"
 description = "ECU Tuning platform for JRTuners. v3.68.0: Nissan Patrol Mode 22 rail target/actual roles and MAP refit (8 decodes, others raw). enhanced bench tools, version sync, offline operational completeness. Experimental P01 write off by default. EDC16 report-only. Not bench-tested."
 authors = ["JRTuners"]
 edition = "2021"

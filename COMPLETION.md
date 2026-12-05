@@ -1,3 +1,10 @@
+# TuneItVerse v3.69.0 — Adaptive bulk Mode 23 dump
+
+## v3.69.0 changes
+
+- **Adaptive bulk Mode 23 dump**: `bulk_mode23_dump` in `live_verify.rs` now starts with 256-byte chunks, falls back to 128/64 on failure, and retries each chunk up to 3 times. Better progress logging. Still requires ECU support for Mode 23 and a programming session for full success on many families. Not hardware-tested.
+- Version sync to 3.69.0. Offline operational status unchanged. Hardware paths still untested.
+
 # TuneItVerse v3.68.0 — Nissan Mode 22: rail target/actual roles and MAP refit
 
 ## v3.68.0 changes

@@ -18,9 +18,9 @@ npm run build    # release desktop binary + copy TuneItVerse.exe to this folder
 
 After every release build, `TuneItVerse.exe` is copied to the repository root (this folder). Double-click that file to run the current version.
 
-**v3.65.0**: Unused and licence-problematic files were removed from `reference/`. The PcmHammer debug log used by tests was scrubbed of VIN, serial and username. Offline tools are unchanged. Hardware paths still untested.
+**v3.69.0**: Adaptive bulk Mode 23 dump for Bosch/UDS families (starts at 256-byte chunks, falls back on failure, 3 retries per chunk). Improves reliability for live backup/verify on supported ECUs. Offline tools unchanged. Hardware paths still untested.
 
-**v3.63.0**: Enhanced bench CLI with string extraction for better OS/part number identification from dumps. Offline tools remain fully operational. Hardware paths still untested.
+**v3.68.0**: Nissan Patrol Mode 22 re-check on about 6,300 loops over 15 sessions. 1132 is now labelled "Rail pressure target" and 1133 "Rail pressure actual" (both raw×2 MPa). 1107 MAP refitted to ≈ raw×1.34 kPa (still an approximate fit). No new decodes; 1207 and 1106 stay raw. Not hardware-tested.
 
 Bench helper for personal dumps:
 ```bash
