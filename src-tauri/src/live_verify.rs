@@ -174,6 +174,99 @@ mod family_plan_tests {
     }
 }
 
+/// Chunked read loop behind `bulk_mode23_dump`. Each chunk gets up to 3 attempts;
+/// after the 2nd failure the chunk size halves (256 -> 128 -> 64) and the 3rd
+/// attempt re-requests the *same offset* at the smaller size, so the fallback
+/// actually applies to the chunk that failed. Any chunk that still fails aborts.
+pub(crate) fn adaptive_chunked_read<F>(
+    base_addr: u32,
+    expected_len: usize,
+    logs: &mut Vec<String>,
+    mut read: F,
+) -> Result<(Vec<u8>, usize), String>
+where
+    F: FnMut(u32, u32) -> Result<Vec<u8>, String>,
+{
+    let mut chunk = 256u32;
+    let mut image = vec![0u8; expected_len];
+    let mut collected = 0usize;
+    let mut off = 0usize;
+    let mut next_progress = 32 * 1024;
+    while off < expected_len {
+        let addr = base_addr.saturating_add(off as u32);
+        let mut got: Option<usize> = None;
+        for attempt in 1..=3 {
+            let this_len = ((expected_len - off) as u32).min(chunk);
+            match read(addr, this_len) {
+                Ok(data) if data.len() as u32 == this_len => {
+                    let end = off + data.len();
+                    if end <= expected_len {
+                        image[off..end].copy_from_slice(&data);
+                        collected += data.len();
+                        got = Some(data.len());
+                        break;
+                    }
+                }
+                Ok(data) => {
+                    logs.push(format!("Short response at 0x{:X} attempt {}: got {} expected {}", addr, attempt, data.len(), this_len));
+                }
+                Err(e) => {
+                    logs.push(format!("Mode 23 failed at 0x{:X} attempt {}: {}", addr, attempt, e));
+                }
+            }
+            if attempt == 2 && chunk > 64 {
+                chunk /= 2;
+                logs.push(format!("Reducing chunk size to {} after failures", chunk));
+            }
+        }
+        let Some(n) = got else {
+            return Err(format!("Bulk dump aborted at offset 0x{:X} after retries", off));
+        };
+        off += n;
+        if off >= next_progress || off == expected_len {
+            logs.push(format!("Progress: {} / {} bytes (chunk {})", collected, expected_len, chunk));
+            next_progress = off + 32 * 1024;
+        }
+    }
+    Ok((image, collected))
+}
+
+#[cfg(test)]
+mod adaptive_chunk_tests {
+    use super::adaptive_chunked_read;
+
+    #[test]
+    fn falls_back_to_smaller_chunk_on_the_failing_offset() {
+        // ECU that refuses anything over 128 bytes.
+        let mut sizes = Vec::new();
+        let mut logs = Vec::new();
+        let (img, n) = adaptive_chunked_read(0x1000, 1024, &mut logs, |addr, len| {
+            sizes.push(len);
+            if len > 128 { return Err("NRC 0x31".into()); }
+            Ok((0..len).map(|i| ((addr - 0x1000 + i) & 0xFF) as u8).collect())
+        }).expect("fallback to 128 must let the dump complete");
+        assert_eq!(n, 1024);
+        assert_eq!(&sizes[..3], &[256, 256, 128]);
+        assert!(img.iter().enumerate().all(|(i, b)| *b == (i & 0xFF) as u8));
+    }
+
+    #[test]
+    fn aborts_when_even_smallest_chunk_fails() {
+        let mut logs = Vec::new();
+        let r = adaptive_chunked_read(0, 512, &mut logs, |_, len| {
+            if len > 32 { Err("NRC 0x31".into()) } else { Ok(vec![0; len as usize]) }
+        });
+        assert!(r.is_err());
+    }
+
+    #[test]
+    fn short_reply_is_never_counted() {
+        let mut logs = Vec::new();
+        let r = adaptive_chunked_read(0, 256, &mut logs, |_, len| Ok(vec![0; (len - 1) as usize]));
+        assert!(r.is_err());
+    }
+}
+
 /// Attempt a full-image bulk dump via repeated UDS Mode 23 (ReadMemoryByAddress).
 /// Adaptive chunk size (starts at 256, falls back to 128/64 on failure). Retries each chunk up to 3 times.
 /// Returns Ok(full_image) only if every chunk succeeds and total == expected_len.
@@ -191,44 +284,10 @@ pub fn bulk_mode23_dump(
     if proto != LiveProto::BoschUdsKwp {
         return Err("Bulk Mode 23 dump only for Bosch/UDS families in this pass".into());
     }
-    let mut chunk = 256u32;
-    let mut image = vec![0u8; expected_len];
-    let mut collected = 0usize;
     logs.push(format!("Starting adaptive bulk Mode 23 dump for {} ({} bytes, base 0x{:X})", ecu_family, expected_len, base_addr));
-    let mut off = 0usize;
-    while off < expected_len {
-        let addr = base_addr.saturating_add(off as u32);
-        let this_len = ((expected_len - off) as u32).min(chunk);
-        let mut success = false;
-        for attempt in 1..=3 {
-            match crate::uds::read_memory_by_address(port, crate::uds::Alfi::ADDR4_SIZE2, addr, this_len, true) {
-                Ok(data) if data.len() as u32 == this_len => {
-                    let end = off + data.len();
-                    if end <= expected_len {
-                        image[off..end].copy_from_slice(&data);
-                        collected += data.len();
-                        success = true;
-                        break;
-                    }
-                }
-                Ok(data) => {
-                    logs.push(format!("Short response at 0x{:X} attempt {}: got {} expected {}", addr, attempt, data.len(), this_len));
-                }
-                Err(e) => {
-                    logs.push(format!("Mode 23 failed at 0x{:X} attempt {}: {}", addr, attempt, e));
-                }
-            }
-            // Adaptive: reduce chunk on failure
-            if attempt == 2 && chunk > 64 { chunk /= 2; logs.push(format!("Reducing chunk size to {} after failures", chunk)); }
-        }
-        if !success {
-            return Err(format!("Bulk dump aborted at offset 0x{:X} after retries", off));
-        }
-        off += this_len as usize;
-        if off % (32 * 1024) == 0 || off == expected_len {
-            logs.push(format!("Progress: {} / {} bytes (chunk {})", collected, expected_len, chunk));
-        }
-    }
+    let (image, collected) = adaptive_chunked_read(base_addr, expected_len, logs, |addr, len| {
+        crate::uds::read_memory_by_address(port, crate::uds::Alfi::ADDR4_SIZE2, addr, len, true)
+    })?;
     if collected == expected_len {
         logs.push(format!("Bulk Mode 23 dump complete: {} bytes collected", collected));
         Ok(image)
