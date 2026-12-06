@@ -1,3 +1,9 @@
+# TuneItVerse v3.69.1 — bulk Mode 23 chunk fallback fix
+
+- v3.69.0's fallback halved the chunk size after the 2nd failed attempt, but the 3rd attempt still re-requested the original 256 bytes, so an ECU that refuses 256-byte reads aborted on the first chunk and the smaller size was never tried. The read loop is now `adaptive_chunked_read`, which recomputes the request length each attempt, so the 3rd attempt at a failing offset uses 128 (then 64 on later chunks).
+- New unit tests: fallback completes against a mock that refuses >128 bytes, a dump aborts when even 64 fails, and short replies are never counted.
+- Bulk Mode 23 output is still partial-only for the write gate (unchanged). Not hardware-tested.
+
 # TuneItVerse v3.69.0 — Adaptive bulk Mode 23 dump
 
 ## v3.69.0 changes
