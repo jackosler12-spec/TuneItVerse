@@ -34,6 +34,7 @@ pub enum LiveProto { GmVpw, BoschUdsKwp }
 
 /// Calibration address + protocol for a known family. Unknown families are an
 /// explicit error: no GM/P01 default.
+/// Special-case EDC16C41 full flash start at 0x0 for bulk dumps (cal block is 0x1C0000).
 pub fn live_address_plan(ecu_family: &str) -> Result<(u32, LiveProto), String> {
     let fam = ecu_family.trim().to_ascii_uppercase();
     if fam.is_empty() || fam == "UNKNOWN" {
@@ -45,6 +46,10 @@ pub fn live_address_plan(ecu_family: &str) -> Result<(u32, LiveProto), String> {
         Some(LiveProto::GmVpw)
     } else { None };
     if let Some(proto) = proto {
+        // EDC16C41 has no flash_write_segment; use full-image base for bulk Mode 23.
+        if fam == "EDC16C41" {
+            return Ok((0x000000, proto));
+        }
         let addr = crate::ecu_database::flash_cal_address(ecu_family)?;
         return Ok((addr, proto));
     }
@@ -128,7 +133,7 @@ pub fn attempt_live_backup(port: &mut Box<dyn SerialPort + Send>, ecu_family: &s
                 path: "bulk-mode23-full".into(),
                 bytes: full.len() as u32,
                 crc32: Some(crc),
-                notes: format!("{} bytes via repeated Mode 23. PartialDidOnly: not a verified full-image backup; write gate refuses it. Not hardware-tested.", full.len()),
+                notes: format!("{} bytes via repeated Mode 23 with session prep. PartialDidOnly: not a verified full-image backup; write gate refuses it. Not hardware-tested.", full.len()),
             };
         }
     }
@@ -162,8 +167,8 @@ mod family_plan_tests {
     #[test]
     fn known_families_plan() {
         assert_eq!(live_address_plan("P01_0411").unwrap(), (0x8000, LiveProto::GmVpw));
-        // No authoritative EDC16C41 segment in the repo → refused.
-        assert!(live_address_plan("EDC16C41").is_err());
+        // EDC16C41 special-cased to full flash base for bulk Mode 23.
+        assert_eq!(live_address_plan("EDC16C41").unwrap(), (0x000000, LiveProto::BoschUdsKwp));
         // No DB address entry → refused (was hardcoded 0x18000).
         assert!(live_address_plan("ME7_COMMON").is_err());
     }
@@ -175,9 +180,9 @@ mod family_plan_tests {
 }
 
 /// Attempt a full-image bulk dump via repeated UDS Mode 23 (ReadMemoryByAddress).
-/// Adaptive chunk size (starts at 256, falls back to 128/64 on failure). Retries each chunk up to 3 times.
-/// Returns Ok(full_image) only if every chunk succeeds and total == expected_len.
-/// Otherwise Err with reason. Honest: many ECUs refuse large ranges or require programming session + unlock.
+/// Prepares Extended/Programming session first. Adaptive chunk size (starts at 256, falls back to 128/64).
+/// Retries each chunk up to 3 times. Returns Ok(full_image) only if every chunk succeeds and total == expected_len.
+/// Honest: many ECUs refuse large ranges without unlock; result is never treated as FullImage. Not hardware-tested.
 pub fn bulk_mode23_dump(
     port: &mut Box<dyn SerialPort + Send>,
     ecu_family: &str,
@@ -191,6 +196,11 @@ pub fn bulk_mode23_dump(
     if proto != LiveProto::BoschUdsKwp {
         return Err("Bulk Mode 23 dump only for Bosch/UDS families in this pass".into());
     }
+
+    // Prepare programming-capable session before bulk reads.
+    logs.push("Preparing diagnostic session for bulk Mode 23...".into());
+    let _ = crate::uds::prepare_programming_environment(port, true, false);
+
     let mut chunk = 256u32;
     let mut image = vec![0u8; expected_len];
     let mut collected = 0usize;
@@ -218,10 +228,13 @@ pub fn bulk_mode23_dump(
                     logs.push(format!("Mode 23 failed at 0x{:X} attempt {}: {}", addr, attempt, e));
                 }
             }
-            // Adaptive: reduce chunk on failure
-            if attempt == 2 && chunk > 64 { chunk /= 2; logs.push(format!("Reducing chunk size to {} after failures", chunk)); }
+            if attempt == 2 && chunk > 64 {
+                chunk /= 2;
+                logs.push(format!("Reducing chunk size to {} after failures", chunk));
+            }
         }
         if !success {
+            let _ = crate::uds::restore_default_environment(port, true);
             return Err(format!("Bulk dump aborted at offset 0x{:X} after retries", off));
         }
         off += this_len as usize;
@@ -229,6 +242,7 @@ pub fn bulk_mode23_dump(
             logs.push(format!("Progress: {} / {} bytes (chunk {})", collected, expected_len, chunk));
         }
     }
+    let _ = crate::uds::restore_default_environment(port, true);
     if collected == expected_len {
         logs.push(format!("Bulk Mode 23 dump complete: {} bytes collected", collected));
         Ok(image)
