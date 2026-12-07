@@ -18,6 +18,8 @@ npm run build    # release desktop binary + copy TuneItVerse.exe to this folder
 
 After every release build, `TuneItVerse.exe` is copied to the repository root (this folder). Double-click that file to run the current version.
 
+**v3.70.0**: Bulk Mode 23 dump now prepares Extended/Programming session before reads and special-cases EDC16C41 to full-image base 0x0. Adaptive chunking and retries improved. Still PartialDidOnly (never FullImage); write gate refuses it. Not hardware-tested.
+
 **v3.69.0**: Adaptive bulk Mode 23 dump for Bosch/UDS families (starts at 256-byte chunks, falls back on failure, 3 retries per chunk). Improves reliability for live backup/verify on supported ECUs. Offline tools unchanged. Hardware paths still untested.
 
 **v3.68.0**: Nissan Patrol Mode 22 re-check on about 6,300 loops over 15 sessions. 1132 is now labelled "Rail pressure target" and 1133 "Rail pressure actual" (both raw×2 MPa). 1107 MAP refitted to ≈ raw×1.34 kPa (still an approximate fit). No new decodes; 1207 and 1106 stay raw. Not hardware-tested.
@@ -45,6 +47,7 @@ Data Logging can import a CSV (including Car Scanner's long `SECONDS;PID;VALUE` 
 
 ## Current status (v3.65.0)
 
+- v3.70.0: Bulk Mode 23 now enters session before dump and supports EDC16C41 full-image base. Still PartialDidOnly; not hardware-tested.
 - v3.68.0: Nissan Patrol Mode 22 re-check on about 6,300 loops over 15 sessions. 1132 is now labelled "Rail pressure target" and 1133 "Rail pressure actual" (both raw×2 MPa). 1107 MAP refitted to ≈ raw×1.34 kPa (still an approximate fit). No new decodes; 1207 and 1106 stay raw. Not hardware-tested.
 - v3.67.0: Nissan Patrol (cal ID 0VS43B) Mode 22 decode for the 8 DIDs confirmed against standard OBD readings: 1101 coolant (raw−40 °C), 1102 speed (raw×2 km/h), 120D/120C engine speed (raw×0.78125 / ×0.390625 rpm), 1132/1133 rail pressure A/B (raw×2 MPa; which is target vs actual is unknown), 1107 MAP (≈raw×1.30+3.2 kPa, approximate fit), 1105 battery (raw×0.08 V, scale provisional). The other 24 DIDs stay raw with meaning unknown. Read-only diagnostics; not hardware-tested by the app.
 - v3.66.0: EDC16C41 SW 1037392203 map definitions (bundled first-party XDF; 9 corroborated tables editable in memory/export, 297 probable/unknown read-only) and a report-only RSA-1024/MD5 block signature check (PASS on the stock reference image, FAIL after a 1-byte cal edit). The old EDC16C41 map hints (0x80000, 0xC0000…) were removed: they point at PowerPC code in the program block. EDC16 checksum correction and write stay off. Not hardware-tested.
@@ -81,7 +84,7 @@ This is the honest summary. [COMPLETION.md](COMPLETION.md) has the full log, and
 
 **GM P59 / P10 / P12:** identify only, from PcmHammer `PcmInfo.cs`: size, key-algorithm index, and a 2618-entry OS ID → PCM type map. The P01 checksum corrector refuses these images.
 
-**EDC16C41:** Identify + measured 4-byte seed/key. Checksum is **report-only**: each flash block carries an RSA-1024 (e=3) signature over MD5; the app shows PASS/FAIL/UNKNOWN and never corrects or re-signs. SW 1037392203 gets a bundled first-party XDF (306 tables: 9 corroborated and editable in memory/export, 297 read-only). No flash segment, no write.
+**EDC16C41:** Identify + measured 4-byte seed/key. Checksum is **report-only**: each flash block carries an RSA-1024 (e=3) signature over MD5; the app shows PASS/FAIL/UNKNOWN and never corrects or re-signs. SW 1037392203 gets a bundled first-party XDF (306 tables: 9 corroborated and editable in memory/export, 297 read-only). No flash segment, no write. Bulk Mode 23 now targets full image base.
 
 **Everything else in the catalog:** identify / report-only / unverified map hints. No write. Hardware paths (ELM/J2534/STN) are not bench-tested on this tree.
 
