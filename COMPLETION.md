@@ -1,3 +1,11 @@
+# TuneItVerse v3.70.0 — Adaptive bulk dump enhancement + plugin SDK foundation
+
+## v3.70.0 changes
+
+- **Bulk Mode 23 dump**: Starts at 512-byte chunks (was 256), with more aggressive fallback to 256/128/64 on failure. Better for capable ECUs while remaining fail-closed (PartialDidOnly, write gate refuses). Not hardware-tested.
+- **Plugin / Driver SDK foundation**: New `plugin.rs` with manifest loader and capability validation. Only safe capabilities (identify, checksum_report, map_hints, seed_key_hint) allowed; write paths remain gated. Community definition packs can extend without core changes.
+- Version sync to 3.70.0. Offline operational status unchanged. Hardware paths still untested.
+
 # TuneItVerse v3.69.0 — Adaptive bulk Mode 23 dump
 
 ## v3.69.0 changes

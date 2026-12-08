@@ -46,6 +46,7 @@ mod voltage_watch;
 mod p01_backup;
 mod p01_write;
 mod audit_log;
+mod plugin;
 
 use tauri::Emitter;
 
