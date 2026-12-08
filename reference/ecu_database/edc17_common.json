@@ -22,7 +22,7 @@
   },
   "checksum": {
     "type": "bosch_edc17_multipoint (CRC32 / proprietary variants)",
-    "description": "Report-only. No measured EDC17 checksum layout in reference/; correct_checksums refuses 2 MB images.",
+    "description": "Report-only. Public open-source tools support CRC32 (poly 0xEDB88320), ADD32, ADD16 for EDC17/MED17. No verified layout in this tree; correct_checksums refuses.",
     "reference_files": [],
     "routine": "report-only (correct_checksums refuses this size)"
   },
@@ -36,7 +36,7 @@
   },
   "maps_and_xdf": {
     "has_xdf": false,
-    "description": "Community starting maps for IQ, driver wish, boost, rail, smoke limiters, EGR. Addresses vary heavily by software version — always verify with your bin. Auto-load uses refined starting addresses; expand with personal verified dumps.",
+    "description": "Community starting maps for IQ, driver wish, boost, rail, smoke limiters, EGR. Addresses vary heavily by software version \u2014 always verify with your bin. Auto-load uses refined starting addresses; expand with personal verified dumps.",
     "refined_map_addrs": {
       "driver_wish": "0x80000",
       "injection_quantity": "0x82000",
@@ -47,9 +47,10 @@
       "vgt_duty": "0xCA000"
     }
   },
-  "notes": "Fully operational in v0.8.0 for industry-leading DIY. Protocol ready via existing CAN/UDS multi-frame. Checksum and exact maps require per-software verification from personal dumps. Expands DIY coverage beyond EDC16/P01 without commercial lock-in. Safe guided pipeline + table editor fully supported.",
+  "notes": "Catalog entry. Identify by size/OS strings only. Checksum report-only (public community tools exist for CRC32/ADD32/ADD16 on MEDC17/EDC17). Seed/key unverified. Map addresses are placeholders \u2014 confirm on your own dump. Write not supported. Hardware untested. Use personal dumps only.",
   "sources": [
-    "No dump, logged session or cited document for this family in reference/. Catalog facts (vendor, protocol class, size) are general and unverified."
+    "No dump, logged session or cited document for this family in reference/. Catalog facts (vendor, protocol class, size) are general and unverified.",
+    "Public community knowledge: CRC32/ADD32/ADD16 patterns documented in open-source medc17-checksum-tool (MIT). Not verified against a dump in this repo."
   ],
   "hardware_tested": false,
   "capabilities": {

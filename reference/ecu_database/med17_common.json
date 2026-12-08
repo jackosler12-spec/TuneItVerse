@@ -23,7 +23,7 @@
   },
   "checksum": {
     "type": "bosch_med17_crc32_multiregion + additive fallback",
-    "description": "Report-only. No measured MED17 checksum layout in reference/; correct_checksums refuses 2 MB images.",
+    "description": "Report-only. Public open-source tools (e.g. medc17-checksum-tool) support CRC32 (poly 0xEDB88320), ADD32, ADD16 for MED17/EDC17. No verified layout in this tree; correct_checksums refuses.",
     "reference_files": [
       "public example bins from personal dumps only"
     ],
@@ -50,9 +50,10 @@
       "lambda_target": "0x32000"
     }
   },
-  "notes": "Fully operational in v0.8.0. MED17 is very common in modern VW group cars. Protocol: full UDS via CAN in Rust (iso_tp + kwp extensions). Security access uses public known algorithms. Checksum: multipoint CRC similar to EDC16. **For personal use only - always bench read your own ECU first, never flash unverified bins.** Use with cheap OBDLink or J2534 interface. Industry-leading free path.",
+  "notes": "Catalog entry. Identify by size/OS strings only. Checksum report-only (public community tools exist for CRC32/ADD32/ADD16 on MEDC17; see ConnorHowell/medc17-checksum-tool). Seed/key unverified. Map addresses are placeholders \u2014 confirm on your own dump. Write not supported. Hardware untested. Use personal dumps only.",
   "sources": [
-    "No dump, logged session or cited document for this family in reference/. Catalog facts (vendor, protocol class, size) are general and unverified."
+    "No dump, logged session or cited document for this family in reference/. Catalog facts (vendor, protocol class, size) are general and unverified.",
+    "Public community knowledge: CRC32/ADD32/ADD16 patterns documented in open-source medc17-checksum-tool (MIT). Not verified against a dump in this repo."
   ],
   "hardware_tested": false,
   "capabilities": {
