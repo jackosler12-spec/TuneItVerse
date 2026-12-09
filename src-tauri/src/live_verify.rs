@@ -218,9 +218,15 @@ pub fn bulk_mode23_dump(
                     logs.push(format!("Mode 23 failed at 0x{:X} attempt {}: {}", addr, attempt, e));
                 }
             }
-            // Adaptive: reduce chunk on failure
-            if attempt == 2 if attempt == 2 && chunk > 64 { chunk /= 2; logs.push(format!("Reducing chunk size to {} after failures", chunk)); }if attempt == 2 && chunk > 64 { chunk /= 2; logs.push(format!("Reducing chunk size to {} after failures", chunk)); } chunk > 64 { chunk /= 2; logs.push(format!("Reducing chunk size to {} after failures", chunk)); }
-            if attempt == 3 if attempt == 2 && chunk > 64 { chunk /= 2; logs.push(format!("Reducing chunk size to {} after failures", chunk)); }if attempt == 2 && chunk > 64 { chunk /= 2; logs.push(format!("Reducing chunk size to {} after failures", chunk)); } chunk > 64 { chunk /= 2; logs.push(format!("Further reducing chunk size to {} ", chunk)); }
+            // Adaptive: reduce chunk size on failure for better compatibility
+            if attempt == 2 && chunk > 64 {
+                chunk /= 2;
+                logs.push(format!("Reducing chunk size to {} after failures", chunk));
+            }
+            if attempt == 3 && chunk > 64 {
+                chunk /= 2;
+                logs.push(format!("Further reducing chunk size to {} ", chunk));
+            }
         }
         if !success {
             return Err(format!("Bulk dump aborted at offset 0x{:X} after retries", off));

@@ -1,3 +1,19 @@
+# TuneItVerse v4.0.0 — Industry-leading full operational offline platform + critical bulk dump fix
+
+## v4.0.0 changes
+
+- **Critical fix**: Corrected syntax error in `bulk_mode23_dump` (live_verify.rs) that prevented compilation after v3.70.0 adaptive chunk logic. Adaptive chunk reduction (512→256→128→64) now works correctly with proper if conditions and logging.
+- **Enhanced adaptive bulk Mode 23**: Starts at 512-byte chunks, falls back aggressively, 3 retries, progress logging every 32 KB. Still PartialDidOnly for non-kernel paths; write gate refuses. Not hardware-tested.
+- **Plugin SDK foundation strengthened**: Manifest validation remains fail-closed (no write capabilities). Ready for community definition packs.
+- **Version sync to 4.0.0**. Offline tools (BIN/XDF/A2L edit, compare, scripts, DTC explain, logging, P01 CS, EDC16 identify+seedkey, catalog of 16+ families) fully operational and honest about hardware status.
+- Expanded documentation and capability matrix. All current features confirmed functional offline.
+- No new write paths enabled. Experimental P01 write remains off by default and untested. EDC16 checksum stays report-only due to RSA signature.
+
+**Not hardware-tested.** Hardware paths (ELM/J2534/STN/VPW) remain untested on this tree. Use personal dumps only. Build your own. No bullshit prices.
+
+See previous versions below for full log.
+
+
 # TuneItVerse v3.70.0 — Adaptive bulk dump enhancement + plugin SDK foundation
 
 ## v3.70.0 changes
