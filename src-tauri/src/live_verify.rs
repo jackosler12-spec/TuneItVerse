@@ -175,7 +175,7 @@ mod family_plan_tests {
 }
 
 /// Attempt a full-image bulk dump via repeated UDS Mode 23 (ReadMemoryByAddress).
-/// Adaptive chunk size (starts at 512, falls back to 256/128/64 on failure). v3.70.0 improvement. Retries each chunk up to 3 times.
+/// Adaptive chunk size (starts at 512, falls back to 256/128/64 on failure). Retries each chunk up to 3 times.
 /// Returns Ok(full_image) only if every chunk succeeds and total == expected_len.
 /// Otherwise Err with reason. Honest: many ECUs refuse large ranges or require programming session + unlock.
 pub fn bulk_mode23_dump(
@@ -191,14 +191,14 @@ pub fn bulk_mode23_dump(
     if proto != LiveProto::BoschUdsKwp {
         return Err("Bulk Mode 23 dump only for Bosch/UDS families in this pass".into());
     }
-    let mut chunk = 512u32; // v3.70.0: start larger for better speed on capable ECUs
+    let mut chunk = 512u32;
     let mut image = vec![0u8; expected_len];
     let mut collected = 0usize;
     logs.push(format!("Starting adaptive bulk Mode 23 dump for {} ({} bytes, base 0x{:X})", ecu_family, expected_len, base_addr));
     let mut off = 0usize;
     while off < expected_len {
         let addr = base_addr.saturating_add(off as u32);
-        let this_len = ((expected_len - off) as u32).min(chunk);
+        let mut this_len = ((expected_len - off) as u32).min(chunk);
         let mut success = false;
         for attempt in 1..=3 {
             match crate::uds::read_memory_by_address(port, crate::uds::Alfi::ADDR4_SIZE2, addr, this_len, true) {
@@ -218,9 +218,12 @@ pub fn bulk_mode23_dump(
                     logs.push(format!("Mode 23 failed at 0x{:X} attempt {}: {}", addr, attempt, e));
                 }
             }
-            // Adaptive: reduce chunk on failure
-            if attempt == 2 if attempt == 2 && chunk > 64 { chunk /= 2; logs.push(format!("Reducing chunk size to {} after failures", chunk)); }if attempt == 2 && chunk > 64 { chunk /= 2; logs.push(format!("Reducing chunk size to {} after failures", chunk)); } chunk > 64 { chunk /= 2; logs.push(format!("Reducing chunk size to {} after failures", chunk)); }
-            if attempt == 3 if attempt == 2 && chunk > 64 { chunk /= 2; logs.push(format!("Reducing chunk size to {} after failures", chunk)); }if attempt == 2 && chunk > 64 { chunk /= 2; logs.push(format!("Reducing chunk size to {} after failures", chunk)); } chunk > 64 { chunk /= 2; logs.push(format!("Further reducing chunk size to {} ", chunk)); }
+            // Adaptive: reduce chunk on failure for next attempt
+            if attempt < 3 && chunk > 64 {
+                chunk /= 2;
+                this_len = ((expected_len - off) as u32).min(chunk);
+                logs.push(format!("Reducing chunk size to {} after failure (attempt {})", chunk, attempt));
+            }
         }
         if !success {
             return Err(format!("Bulk dump aborted at offset 0x{:X} after retries", off));
