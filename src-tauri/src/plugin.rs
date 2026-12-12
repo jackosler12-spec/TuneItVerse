@@ -45,3 +45,25 @@ mod tests {
         assert!(validate_plugin_capabilities(&caps).is_ok());
     }
 }
+
+/// Scan a directory for plugin JSON manifests. Only loads those with allowed capabilities.
+pub fn scan_plugin_dir(dir: &std::path::Path) -> Result<Vec<PluginManifest>, String> {
+    let mut manifests = Vec::new();
+    if !dir.exists() {
+        return Ok(manifests);
+    }
+    for entry in std::fs::read_dir(dir).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let path = entry.path();
+        if path.extension().map_or(false, |ext| ext == "json") {
+            if let Ok(json) = std::fs::read_to_string(&path) {
+                if let Ok(m) = load_plugin_manifest(&json) {
+                    if validate_plugin_capabilities(&m.capabilities).is_ok() {
+                        manifests.push(m);
+                    }
+                }
+            }
+        }
+    }
+    Ok(manifests)
+}
