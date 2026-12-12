@@ -18,7 +18,9 @@ npm run build    # release desktop binary + copy TuneItVerse.exe to this folder
 
 After every release build, `TuneItVerse.exe` is copied to the repository root (this folder). Double-click that file to run the current version.
 
-**v3.70.0**: Adaptive bulk Mode 23 dump for Bosch/UDS families (starts at 256-byte chunks, falls back on failure, 3 retries per chunk). Improves reliability for live backup/verify on supported ECUs. Offline tools unchanged. Hardware paths still untested.
+**v3.71.0**: Fixed syntax in adaptive bulk Mode 23 dump chunk reduction. Added plugin directory scanner (`scan_plugin_dir`) and `list_plugins` Tauri command for safe JSON definition packs. Offline tools unchanged. Hardware paths still untested.
+
+**v3.70.0**: Adaptive bulk Mode 23 dump for Bosch/UDS families (starts at 512-byte chunks, falls back on failure, 3 retries per chunk). Improves reliability for live backup/verify on supported ECUs. Offline tools unchanged. Hardware paths still untested.
 
 **v3.68.0**: Nissan Patrol Mode 22 re-check on about 6,300 loops over 15 sessions. 1132 is now labelled "Rail pressure target" and 1133 "Rail pressure actual" (both raw×2 MPa). 1107 MAP refitted to ≈ raw×1.34 kPa (still an approximate fit). No new decodes; 1207 and 1106 stay raw. Not hardware-tested.
 
@@ -43,8 +45,10 @@ Live data over ELM327/OBDLink reads the ECU's Mode 01 support masks first and po
 
 Data Logging can import a CSV (including Car Scanner's long `SECONDS;PID;VALUE` export; GPS columns are dropped), replay it, and cite logged STFT/LTFT percent. That report does not emit a calibration value. Compare lists changed ranges, and a three-way report classifies stock, the working tune, and a third dump. None of these paths writes a calibration.
 
-## Current status (v3.65.0)
+## Current status (v3.71.0)
 
+- v3.71.0: Fixed adaptive bulk dump syntax + plugin scanner command. Hardware still untested.
+- v3.70.0: Larger adaptive Mode 23 chunks (start 512) + plugin SDK foundation.
 - v3.68.0: Nissan Patrol Mode 22 re-check on about 6,300 loops over 15 sessions. 1132 is now labelled "Rail pressure target" and 1133 "Rail pressure actual" (both raw×2 MPa). 1107 MAP refitted to ≈ raw×1.34 kPa (still an approximate fit). No new decodes; 1207 and 1106 stay raw. Not hardware-tested.
 - v3.67.0: Nissan Patrol (cal ID 0VS43B) Mode 22 decode for the 8 DIDs confirmed against standard OBD readings: 1101 coolant (raw−40 °C), 1102 speed (raw×2 km/h), 120D/120C engine speed (raw×0.78125 / ×0.390625 rpm), 1132/1133 rail pressure A/B (raw×2 MPa; which is target vs actual is unknown), 1107 MAP (≈raw×1.30+3.2 kPa, approximate fit), 1105 battery (raw×0.08 V, scale provisional). The other 24 DIDs stay raw with meaning unknown. Read-only diagnostics; not hardware-tested by the app.
 - v3.66.0: EDC16C41 SW 1037392203 map definitions (bundled first-party XDF; 9 corroborated tables editable in memory/export, 297 probable/unknown read-only) and a report-only RSA-1024/MD5 block signature check (PASS on the stock reference image, FAIL after a 1-byte cal edit). The old EDC16C41 map hints (0x80000, 0xC0000…) were removed: they point at PowerPC code in the program block. EDC16 checksum correction and write stay off. Not hardware-tested.
