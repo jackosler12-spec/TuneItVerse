@@ -1,8 +1,8 @@
 {
   "name": "tuneitverse",
   "private": true,
-  "version": "3.70.0",
-  "description": "TuneItVerse - open ECU tuning platform. Offline BIN/XDF/A2L tools, per-family capability status with sources. Experimental P01 write off by default and not bench-tested. EDC16 checksum report-only. Enhanced bench tools for string extraction and identification. v3.68.0 Nissan Patrol Mode 22: rail target/actual roles + MAP refit.",
+  "version": "3.71.0",
+  "description": "TuneItVerse - open ECU tuning platform. Offline BIN/XDF/A2L tools, per-family capability status with sources. Experimental P01 write off by default and not bench-tested. EDC16 checksum report-only. Enhanced bench tools for string extraction and identification. v3.71.0 bulk dump syntax fix + plugin scanner.",
   "type": "module",
   "scripts": {
     "tauri": "tauri",
