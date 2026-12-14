@@ -1,4 +1,4 @@
-//! Plugin / Driver SDK foundation (v3.70.0).
+//! Plugin / Driver SDK foundation (v3.71.0).
 //! Community can drop definition packs or future driver modules.
 //! Currently loads JSON definition packs only; write paths remain gated.
 
@@ -29,6 +29,11 @@ pub fn validate_plugin_capabilities(caps: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// Simple command wrapper for future Tauri exposure.
+pub fn list_allowed_capabilities() -> Vec<&'static str> {
+    vec!["identify", "checksum_report", "map_hints", "seed_key_hint"]
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -43,5 +48,10 @@ mod tests {
     fn accepts_safe_capabilities() {
         let caps = vec!["identify".into(), "map_hints".into()];
         assert!(validate_plugin_capabilities(&caps).is_ok());
+    }
+
+    #[test]
+    fn list_allowed() {
+        assert!(list_allowed_capabilities().contains(&"identify"));
     }
 }
