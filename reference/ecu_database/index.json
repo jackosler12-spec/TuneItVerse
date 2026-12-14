@@ -1,7 +1,7 @@
 {
-  "version": "1.29",
-  "updated": "2026-12-08",
-  "description": "Master index of TuneItVerse ECU database entries. v3.70.0: larger adaptive chunks + plugin SDK foundation; v3.69.0: adaptive bulk (retries + fallback chunk size) for UDS families;  + source on every family (schema validated by ecu_database.rs tests), GM P10/P12 added from PcmHammer PcmInfo.cs, P59 corrected to 1 MiB.",
+  "version": "1.30",
+  "updated": "2026-12-14",
+  "description": "Master index of TuneItVerse ECU database entries. v3.71.0: fixed adaptive bulk Mode 23 dump compilation; plugin SDK polished. Hardware untested. Sources on every family.",
   "families": [
     {
       "id": "P01_0411",
@@ -132,7 +132,7 @@
       "status": "identify: unverified, read: not_supported, checksum: not_supported, seed_key: public_source, write: not_supported, map_hints: not_supported"
     }
   ],
-  "notes": "Statuses describe what is measured in-repo. Only P01_0411 has FullImage backup + experimental kernel write (typed confirm). Offline map editor, BIN tools, logging replay, scripts fully operational. Hardware paths exist but untested. Personal dumps only; cite sources; mark unverified. Index 1.25 adds structured map hints (addr/size/scale/unit) for EDC16C41, P59, and Transtron.",
+  "notes": "Statuses describe what is measured in-repo. Only P01_0411 has FullImage backup + experimental kernel write (typed confirm). Offline map editor, BIN tools, logging replay, scripts fully operational. Hardware paths exist but untested. Personal dumps only; cite sources; mark unverified. For MED17/EDC17 checksum correction see open-source medc17-checksum-tool (not integrated as write yet).",
   "status_enum": [
     "verified_dump",
     "verified_log",
