@@ -1,7 +1,7 @@
 {
-  "version": "1.30",
-  "updated": "2026-12-14",
-  "description": "Master index of TuneItVerse ECU database entries. v3.71.0: fixed adaptive bulk Mode 23 dump compilation; plugin SDK polished. Hardware untested. Sources on every family.",
+  "version": "1.31",
+  "updated": "2026-12-16",
+  "description": "Master index of TuneItVerse ECU database entries. v3.72.0: plugin SDK polish + full version sync. Hardware untested. Sources on every family.",
   "families": [
     {
       "id": "P01_0411",
@@ -132,7 +132,7 @@
       "status": "identify: unverified, read: not_supported, checksum: not_supported, seed_key: public_source, write: not_supported, map_hints: not_supported"
     }
   ],
-  "notes": "Statuses describe what is measured in-repo. Only P01_0411 has FullImage backup + experimental kernel write (typed confirm). Offline map editor, BIN tools, logging replay, scripts fully operational. Hardware paths exist but untested. Personal dumps only; cite sources; mark unverified. For MED17/EDC17 checksum correction see open-source medc17-checksum-tool (not integrated as write yet).",
+  "notes": "Statuses describe what is measured in-repo. Only P01_0411 has FullImage backup + experimental kernel write (typed confirm). Offline map editor, BIN tools, logging replay, scripts fully operational. Hardware paths exist but untested. Personal dumps only; cite sources; mark unverified. For MED17/EDC17 checksum correction see open-source medc17-checksum-tool (not integrated as write yet). v3.72.0 plugin SDK expanded for community definition packs.",
   "status_enum": [
     "verified_dump",
     "verified_log",
