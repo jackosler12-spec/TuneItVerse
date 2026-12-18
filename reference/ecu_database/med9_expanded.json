@@ -1,0 +1,26 @@
+{
+  "ecu_family": "MED9_COMMON",
+  "display_name": "Bosch MED9 / MED9.1 gasoline (expanded catalog)",
+  "part_numbers": [],
+  "vehicles": ["VW/Audi 1.8T/2.0T community"],
+  "hardware": "MED9",
+  "protocol": "CAN/KWP",
+  "bin_size_kb": 2048,
+  "checksum": {
+    "type": "report_only",
+    "notes": "Community uses additive or CRC regions. Report-only in TuneItVerse until personal dump verification. No correction enabled."
+  },
+  "security_access": {
+    "levels": ["standard Bosch seed/key"],
+    "seed_key_algo": "not_implemented_unverified"
+  },
+  "maps": {
+    "notes": "Public community maps for ignition, fuel, boost, etc. exist but addresses vary by SW. Unverified; do not edit without dump confirmation.",
+    "example_hints": [
+      {"name": "Ignition base", "status": "unverified"},
+      {"name": "Requested torque", "status": "unverified"},
+      {"name": "Boost target", "status": "unverified"}
+    ]
+  },
+  "notes": "Catalog expansion only. hardware_tested: false. write_allowed: false. Personal dumps required for real support. See me9_common.json for base."
+}
