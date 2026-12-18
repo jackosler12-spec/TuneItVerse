@@ -1,7 +1,7 @@
 {
-  "version": "1.30",
-  "updated": "2026-12-14",
-  "description": "Master index of TuneItVerse ECU database entries. v3.71.0: fixed adaptive bulk Mode 23 dump compilation; plugin SDK polished. Hardware untested. Sources on every family.",
+  "version": "1.31",
+  "updated": "2026-12-18",
+  "description": "Master index of TuneItVerse ECU database entries. v3.72.0: expanded plugin SDK with pack loader and more safe capabilities; MED9 catalog expansion (unverified). Hardware untested. Sources on every family.",
   "families": [
     {
       "id": "P01_0411",
@@ -92,6 +92,14 @@
       "status": "identify: unverified, read: not_supported, checksum: report_only, seed_key: not_supported, write: not_supported, map_hints: unverified"
     },
     {
+      "id": "MED9_EXPANDED",
+      "file": "med9_expanded.json",
+      "display_name": "Bosch MED9 expanded catalog (unverified map hints)",
+      "bin_size_bytes": 2097152,
+      "primary_protocol": "CAN/KWP",
+      "status": "identify: unverified, read: not_supported, checksum: report_only, seed_key: not_supported, write: not_supported, map_hints: unverified"
+    },
+    {
       "id": "SIMOS18",
       "file": "simos18.json",
       "display_name": "Continental Simos 18 (EA888 Gen3)",
@@ -132,7 +140,7 @@
       "status": "identify: unverified, read: not_supported, checksum: not_supported, seed_key: public_source, write: not_supported, map_hints: not_supported"
     }
   ],
-  "notes": "Statuses describe what is measured in-repo. Only P01_0411 has FullImage backup + experimental kernel write (typed confirm). Offline map editor, BIN tools, logging replay, scripts fully operational. Hardware paths exist but untested. Personal dumps only; cite sources; mark unverified. For MED17/EDC17 checksum correction see open-source medc17-checksum-tool (not integrated as write yet).",
+  "notes": "Statuses describe what is measured in-repo. Only P01_0411 has FullImage backup + experimental kernel write (typed confirm). Offline map editor, BIN tools, logging replay, scripts fully operational. Hardware paths exist but untested. Personal dumps only; cite sources; mark unverified. For MED17/EDC17 checksum correction see open-source medc17-checksum-tool (not integrated as write yet). v3.72 adds plugin pack loader.",
   "status_enum": [
     "verified_dump",
     "verified_log",
