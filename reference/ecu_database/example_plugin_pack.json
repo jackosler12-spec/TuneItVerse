@@ -1,0 +1,19 @@
+{
+  "manifest": {
+    "id": "example-med9-hints",
+    "name": "Example MED9 Map Hints",
+    "version": "1.0.0",
+    "description": "Sample community pack with unverified map hints for MED9. Does not enable write.",
+    "ecu_families": ["MED9_COMMON", "MED9_EXPANDED"],
+    "capabilities": ["identify", "map_hints", "checksum_report"],
+    "author": "TuneItVerse community",
+    "license": "MIT"
+  },
+  "maps": {
+    "ignition_base": {
+      "status": "unverified",
+      "notes": "Community address varies by SW ID. Verify on your dump."
+    }
+  },
+  "notes": "Load via plugin loader. hardware_tested: false. write_allowed: false."
+}
