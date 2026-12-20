@@ -18,6 +18,8 @@ npm run build    # release desktop binary + copy TuneItVerse.exe to this folder
 
 After every release build, `TuneItVerse.exe` is copied to the repository root (this folder). Double-click that file to run the current version.
 
+**v3.72.0**: Enhanced plugin SDK with summarize command, added report-only MED17/EDC17 checksum scaffold (never corrects), improved bulk Mode 23 logging. Offline tools and fail-closed gates unchanged. Hardware paths still untested.
+
 **v3.71.0**: Fixed syntax error in adaptive bulk Mode 23 dump (live_verify.rs). Chunk fallback now compiles and reduces properly (512→256→128→64). Plugin SDK foundation improved. Hardware paths still untested. For MED17/EDC17 checksums see open-source https://github.com/ConnorHowell/medc17-checksum-tool (CRC32/ADD32/ADD16, report-only integration pending personal dumps).
 
 **v3.70.0**: Adaptive bulk Mode 23 dump for Bosch/UDS families (starts at 512-byte chunks, falls back on failure, 3 retries per chunk). Improves reliability for live backup/verify on supported ECUs. Offline tools unchanged. Hardware paths still untested.

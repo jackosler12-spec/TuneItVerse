@@ -194,7 +194,8 @@ pub fn bulk_mode23_dump(
     let mut chunk = 512u32;
     let mut image = vec![0u8; expected_len];
     let mut collected = 0usize;
-    logs.push(format!("Starting adaptive bulk Mode 23 dump for {} ({} bytes, base 0x{:X})", ecu_family, expected_len, base_addr));
+    logs.push(format!("Starting adaptive bulk Mode 23 dump for {} ({} bytes, base 0x{:X}) — multi-frame ISO-TP via uds::transact_mf", ecu_family, expected_len, base_addr));
+logs.push("Note: many Bosch ECUs require diagnostic session + security access for large reads. PartialDidOnly always.".into());
     let mut off = 0usize;
     while off < expected_len {
         let addr = base_addr.saturating_add(off as u32);

@@ -253,7 +253,7 @@ pub fn run() {
             defpack::import_definition_pack, defpack::list_definition_packs, defpack::operational_self_check,
             bin_inspect::bin_hex_window, bin_inspect::bin_profile, bin_inspect::bin_tune_report,
             log_studio::log_session_summary, log_studio::log_replay_frame, log_studio::log_trim_suggestion, log_studio::explain_log_cmd, log_studio::bin_diff_report, log_studio::change_report_cmd, log_studio::three_way_report_cmd, live_dashboard::dashboard_snapshot,
-            bulk_dump_mode23, validate_me7_checksums_cmd, correct_me7_checksums_cmd,
+            bulk_dump_mode23, validate_me7_checksums_cmd, correct_me7_checksums_cmd, report_med17_checksum_cmd, summarize_plugin_cmd,
             edc16_sig::edc16_signature_report_cmd,
         ])
         .run(tauri::generate_context!())
@@ -402,6 +402,19 @@ fn validate_me7_checksums_cmd(bin_bytes: Vec<u8>) -> Result<String, String> {
 }
 
 #[tauri::command(async)]
+
+#[tauri::command]
+
+#[tauri::command]
+fn summarize_plugin_cmd(manifest_json: String) -> Result<String, String> {
+    crate::plugin::summarize_plugin(&manifest_json)
+}
+
+fn report_med17_checksum_cmd(bin_bytes: Vec<u8>) -> Result<String, String> {
+    let report = crate::checksum::report_med17_crc_style(&bin_bytes);
+    serde_json::to_string(&report).map_err(|e| e.to_string())
+}
+
 fn correct_me7_checksums_cmd(bin_bytes: Vec<u8>) -> Result<Vec<u8>, String> {
     let corrected = crate::checksum::correct_me7_checksums(&bin_bytes)?;
     Ok(corrected.data)

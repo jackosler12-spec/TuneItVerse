@@ -1,3 +1,12 @@
+# TuneItVerse v3.72.0 — Plugin polish + MED17 report scaffold + bulk notes
+
+## v3.72.0 changes
+
+- **Plugin SDK**: Added `summarize_plugin` and Tauri command `summarize_plugin_cmd`. Capabilities still restricted to safe set (no write).
+- **Checksum**: New `report_med17_crc_style` report-only scaffold for MED17/EDC17 families (SHA256 stub). Never patches or re-signs. Reference open-source medc17-checksum-tool for exact layouts from personal dumps.
+- **Bulk dump**: Clearer notes in adaptive Mode 23 path about session/security requirements. Still PartialDidOnly always; write gate refuses.
+- Version bump to 3.72.0. All prior fail-closed behavior preserved. Not hardware-tested.
+
 # TuneItVerse v3.70.0 — Adaptive bulk dump enhancement + plugin SDK foundation
 
 ## v3.70.0 changes

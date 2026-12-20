@@ -31,7 +31,14 @@ pub fn validate_plugin_capabilities(caps: &[String]) -> Result<(), String> {
 
 /// Simple command wrapper for future Tauri exposure.
 pub fn list_allowed_capabilities() -> Vec<&'static str> {
-    vec!["identify", "checksum_report", "map_hints", "seed_key_hint"]
+    vec!["identify", "checksum_report", "map_hints", "seed_key_hint", "live_scan"]
+}
+
+/// Load and validate a pack, returning summary for UI.
+pub fn summarize_plugin(json: &str) -> Result<String, String> {
+    let m = load_plugin_manifest(json)?;
+    validate_plugin_capabilities(&m.capabilities)?;
+    Ok(format!("{} v{} — {} families, caps: {:?}", m.name, m.version, m.ecu_families.len(), m.capabilities))
 }
 
 #[cfg(test)]

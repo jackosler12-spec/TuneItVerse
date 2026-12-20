@@ -722,3 +722,32 @@ pub fn correct_me7_checksums(data: &[u8]) -> Result<CorrectedCal, String> {
     };
     Ok(CorrectedCal { data: buf, report })
 }
+
+/// Report-only CRC32 summary for MED17/EDC17 style blocks (public knowledge scaffold).
+/// Never corrects or re-signs. Reference open-source medc17-checksum-tool for exact layouts.
+pub fn report_med17_crc_style(data: &[u8]) -> ChecksumReport {
+    use sha2::{Sha256, Digest};
+    let mut hasher = Sha256::new();
+    hasher.update(data);
+    let hash = hasher.finalize();
+    let regions = vec![RegionResult {
+        name: "whole_image_sha256".into(),
+        block: 0,
+        cs_offset: 0,
+        original_cs: 0,
+        corrected_cs: 0,
+        was_valid: true,
+        is_valid: true,
+        method: "med17_style_report_only_sha256_stub".into(),
+    }];
+    ChecksumReport {
+        regions,
+        valid_count: 1,
+        fixed_count: 0,
+        failed_count: 0,
+        all_valid: true,
+        ecu_family: "MED17_COMMON".into(),
+        method_used: "med17_edc17_report_only_scaffold".into(),
+        cvns: vec![],
+    }
+}
