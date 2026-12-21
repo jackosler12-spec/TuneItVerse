@@ -1,6 +1,6 @@
 [package]
 name = "TuneItVerse"
-version = "3.71.0"
+version = "3.72.0"
 description = "ECU Tuning platform for JRTuners. v3.71.0: fixed adaptive bulk Mode 23 dump compilation. Offline tools operational. Experimental P01 write off by default. EDC16 report-only. Not bench-tested."
 authors = ["JRTuners"]
 edition = "2021"

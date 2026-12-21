@@ -371,3 +371,13 @@ Never flash without a verified backup and stable power. Personal dumps only.
 7. Isuzu FRR Transtron dump + protocol notes before any 4HK1 write work.
 
 Build your own. No bullshit prices.
+
+# TuneItVerse v3.72.0 — MEDC17 report-only checksums + plugin SDK polish
+
+## v3.72.0 changes
+
+- **MED17/EDC17 checksum report.** New `medc17_checksum.rs` implements public-pattern CRC32 (poly 0xEDB88320), ADD32 and ADD16 over typical 2 MB flash regions. Exposed as `report_medc17_checksums_cmd`. Report-only; no correction, write remains refused. Hardware untested. Personal dumps only.
+- **Plugin SDK.** Expanded allowed capabilities (`live_data_hint`), optional author/min_app_version fields, sample manifest helper, stricter tests. Write paths stay gated.
+- Version sync to 3.72.0. Offline tools improved. Hardware paths still untested.
+
+**Not hardware-tested.**
