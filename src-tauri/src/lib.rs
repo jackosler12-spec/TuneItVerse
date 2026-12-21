@@ -47,6 +47,7 @@ mod p01_backup;
 mod p01_write;
 mod audit_log;
 mod plugin;
+mod medc17_checksum;
 
 use tauri::Emitter;
 
