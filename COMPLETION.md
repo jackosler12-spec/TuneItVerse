@@ -1,3 +1,11 @@
+# TuneItVerse v3.73.0 — Plugin SDK polish + capabilities list command
+
+## v3.73.0 changes
+
+- **Plugin SDK**: Added `list_plugin_capabilities_cmd` Tauri command returning the safe capability list as JSON. Write paths remain gated. Sample manifest updated to 3.73.0.
+- Index bumped to 1.32. Version sync across package.json, Cargo, tauri.conf, installer, index.html, main.js.
+- Offline operational status unchanged. Hardware paths still untested. No new write or checksum correction paths.
+
 # TuneItVerse v3.70.0 — Adaptive bulk dump enhancement + plugin SDK foundation
 
 ## v3.70.0 changes

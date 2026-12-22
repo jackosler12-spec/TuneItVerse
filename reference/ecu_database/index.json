@@ -1,7 +1,7 @@
 {
-  "version": "1.31",
-  "updated": "2026-12-21",
-  "description": "Master index of TuneItVerse ECU database entries. v3.72.0: report-only MEDC17 CRC32/ADD32/ADD16 + plugin SDK polish. Hardware untested. Hardware untested. Sources on every family.",
+  "version": "1.32",
+  "updated": "2026-12-22",
+  "description": "Master index of TuneItVerse ECU database entries. v3.73.0: plugin SDK polish + list_plugin_capabilities command. Hardware untested. Sources on every family.",
   "families": [
     {
       "id": "P01_0411",
@@ -14,7 +14,7 @@
     {
       "id": "EDC16C41",
       "file": "edc16c41_nissan_patrol.json",
-      "display_name": "Bosch EDC16C41 Nissan Patrol GU V Wagon (23710-VS43B / ZD30CRD variants) — vehicle mapping unconfirmed",
+      "display_name": "Bosch EDC16C41 Nissan Patrol GU V Wagon (23710-VS43B / ZD30CRD variants) \u2014 vehicle mapping unconfirmed",
       "bin_size_bytes": 2097152,
       "primary_protocol": "CAN/KWP",
       "status": "identify: verified_dump, read: not_supported, checksum: report_only, seed_key: reference_doc, write: not_supported, map_hints: verified_dump"

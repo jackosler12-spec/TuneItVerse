@@ -256,6 +256,7 @@ pub fn run() {
             bulk_dump_mode23, validate_me7_checksums_cmd, correct_me7_checksums_cmd,
             edc16_sig::edc16_signature_report_cmd,
             report_medc17_checksums_cmd,
+            list_plugin_capabilities_cmd,
         ])
         .run(tauri::generate_context!())
         .expect("error while running TuneItVerse");
@@ -412,4 +413,10 @@ fn correct_me7_checksums_cmd(bin_bytes: Vec<u8>) -> Result<Vec<u8>, String> {
 fn report_medc17_checksums_cmd(bin_bytes: Vec<u8>) -> Result<String, String> {
     let report = crate::medc17_checksum::report_medc17(&bin_bytes);
     serde_json::to_string(&report).map_err(|e| e.to_string())
+}
+
+#[tauri::command(async)]
+fn list_plugin_capabilities_cmd() -> Result<String, String> {
+    let caps = crate::plugin::capabilities_as_strings();
+    serde_json::to_string(&caps).map_err(|e| e.to_string())
 }
