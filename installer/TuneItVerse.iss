@@ -12,7 +12,7 @@
 
 [Setup]
 AppName=TuneItVerse
-AppVersion=3.72.0
+AppVersion=3.73.0
 AppPublisher=JRTuners
 DefaultDirName={userappdata}\TuneItVerse
 DefaultGroupName=TuneItVerse

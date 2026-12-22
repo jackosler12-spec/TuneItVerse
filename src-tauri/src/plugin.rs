@@ -1,7 +1,7 @@
-//! Plugin / Driver SDK foundation (v3.72.0).
+//! Plugin / Driver SDK foundation (v3.73.0).
 //! Community can drop definition packs or future driver modules.
 //! Currently loads JSON definition packs only; write paths remain gated.
-//! Added: stricter validation, capability enumeration, and sample manifest helper.
+//! Added: stricter validation, capability enumeration, sample manifest helper, and list command support.
 
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -49,8 +49,13 @@ pub fn sample_manifest() -> PluginManifest {
         ecu_families: vec!["MED17_COMMON".into()],
         capabilities: vec!["map_hints".into(), "checksum_report".into()],
         author: Some("community".into()),
-        min_app_version: Some("3.72.0".into()),
+        min_app_version: Some("3.73.0".into()),
     }
+}
+
+/// List all safe capabilities as JSON-friendly strings.
+pub fn capabilities_as_strings() -> Vec<String> {
+    list_allowed_capabilities().into_iter().map(|s| s.to_string()).collect()
 }
 
 #[cfg(test)]
@@ -80,5 +85,11 @@ mod tests {
         let m = sample_manifest();
         assert!(validate_plugin_capabilities(&m.capabilities).is_ok());
         assert_eq!(m.id, "example-med17-hints");
+    }
+
+    #[test]
+    fn capabilities_strings() {
+        let caps = capabilities_as_strings();
+        assert!(caps.contains(&"checksum_report".to_string()));
     }
 }

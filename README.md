@@ -18,7 +18,7 @@ npm run build    # release desktop binary + copy TuneItVerse.exe to this folder
 
 After every release build, `TuneItVerse.exe` is copied to the repository root (this folder). Double-click that file to run the current version.
 
-**v3.72.0**: Added report-only MEDC17 CRC32/ADD32/ADD16 checksums (public patterns) + plugin SDK polish. Hardware untested.
+**v3.73.0**: Plugin SDK polish. Added `list_plugin_capabilities_cmd` (safe capabilities only). Index 1.32. Hardware untested.
 
 **v3.71.0**: Fixed syntax error in adaptive bulk Mode 23 dump (live_verify.rs). Chunk fallback now compiles and reduces properly (512→256→128→64). Plugin SDK foundation improved. Hardware paths still untested. For MED17/EDC17 checksums see open-source https://github.com/ConnorHowell/medc17-checksum-tool (CRC32/ADD32/ADD16, report-only integration pending personal dumps).
 

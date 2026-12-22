@@ -2536,7 +2536,7 @@ function setupAll() {
   pollHealth();
   if (healthTimer) clearInterval(healthTimer);
   healthTimer = setInterval(pollHealth, 2500);
-  console.log('TuneItVerse UI v3.72.0');
+  console.log('TuneItVerse UI v3.73.0');
 }
 
 setupNav();
