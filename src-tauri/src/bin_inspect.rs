@@ -1,6 +1,6 @@
 //! Offline BIN inspection. No ECU talk, no write-path changes.
 //!
-//! Hex window, block entropy, and a markdown tune report so a personal dump
+//! Hex window, block entropy, printable strings, and a markdown tune report so a personal dump
 //! can be reviewed before any checksum or flash step.
 
 use serde_json::{json, Value};
@@ -8,6 +8,7 @@ use serde_json::{json, Value};
 const HEX_ROW: usize = 16;
 const HEX_MAX: usize = 4096;
 const BLOCK: usize = 4096;
+const STRING_MIN: usize = 4;
 
 fn shannon_entropy(block: &[u8]) -> f64 {
     if block.is_empty() {
@@ -147,10 +148,37 @@ pub fn profile_bin(data: &[u8]) -> Value {
     })
 }
 
+/// Extract printable ASCII strings (min length) with offsets. Useful for OS ID / part number hunting.
+pub fn extract_strings(data: &[u8], min_len: usize) -> Vec<(usize, String)> {
+    let mut out = Vec::new();
+    let mut start = None;
+    for (i, &b) in data.iter().enumerate() {
+        if (0x20..0x7f).contains(&b) {
+            if start.is_none() {
+                start = Some(i);
+            }
+        } else if let Some(s) = start {
+            if i - s >= min_len {
+                let s_str = String::from_utf8_lossy(&data[s..i]).into_owned();
+                out.push((s, s_str));
+            }
+            start = None;
+        }
+    }
+    if let Some(s) = start {
+        if data.len() - s >= min_len {
+            let s_str = String::from_utf8_lossy(&data[s..]).into_owned();
+            out.push((s, s_str));
+        }
+    }
+    out
+}
+
 pub fn tune_report(data: &[u8]) -> Result<String, String> {
     let ident = crate::v29_tools::identify_bin(data);
     let cs = crate::checksum::validate_checksums(data)?;
     let profile = profile_bin(data);
+    let strings = extract_strings(data, STRING_MIN);
     let mut out = String::new();
     out.push_str("# TuneItVerse tune report\n\n");
     out.push_str(&format!("Tool: TuneItVerse {}\n\n", crate::APP_VERSION));
@@ -171,7 +199,18 @@ pub fn tune_report(data: &[u8]) -> Result<String, String> {
     out.push_str(&format!("- Entropy: {}\n", profile.get("entropy").unwrap_or(&Value::Null)));
     out.push_str(&format!("- Zero %: {}\n", profile.get("zero_percent").unwrap_or(&Value::Null)));
     out.push_str(&format!("- 0xFF %: {}\n", profile.get("ff_percent").unwrap_or(&Value::Null)));
-    out.push_str(&format!("- Note: {}\n", profile.get("note").and_then(|v| v.as_str()).unwrap_or("")));
+    out.push_str(&format!("- Note: {}\n\n", profile.get("note").and_then(|v| v.as_str()).unwrap_or("")));
+    out.push_str("## Printable strings (min 4)\n\n");
+    if strings.is_empty() {
+        out.push_str("- none found\n");
+    } else {
+        for (off, s) in strings.iter().take(50) {
+            out.push_str(&format!("- 0x{:06X}: {}\n", off, s));
+        }
+        if strings.len() > 50 {
+            out.push_str(&format!("- ... and {} more\n", strings.len() - 50));
+        }
+    }
     Ok(out)
 }
 
@@ -190,6 +229,14 @@ pub fn bin_profile(data: Vec<u8>) -> Result<String, String> {
 #[tauri::command]
 pub fn bin_tune_report(data: Vec<u8>) -> Result<String, String> {
     tune_report(&data)
+}
+
+#[tauri::command]
+pub fn bin_strings_cmd(data: Vec<u8>, min_len: Option<u32>) -> Result<String, String> {
+    let min = min_len.unwrap_or(STRING_MIN as u32) as usize;
+    let strings = extract_strings(&data, min.max(1));
+    let items: Vec<Value> = strings.into_iter().map(|(off, s)| json!({"offset": format!("0x{:06X}", off), "string": s})).collect();
+    Ok(json!({"count": items.len(), "min_len": min, "strings": items}).to_string())
 }
 
 #[cfg(test)]
@@ -238,5 +285,15 @@ mod tests {
         let text = tune_report(&vec![1u8, 2, 3, 4]).unwrap();
         assert!(text.contains("does not enable a write path"));
         assert!(text.contains("report-only") || text.contains("UNKNOWN") || text.contains("unresolved"));
+    }
+
+    #[test]
+    fn strings_extracts_os_like() {
+        let mut img = vec![0u8; 64];
+        img[10..16].copy_from_slice(b"122250");
+        img[20..28].copy_from_slice(b"MED17xx");
+        let found = extract_strings(&img, 4);
+        assert!(found.iter().any(|(_, s)| s.contains("122250")));
+        assert!(found.iter().any(|(_, s)| s.contains("MED17")));
     }
 }
