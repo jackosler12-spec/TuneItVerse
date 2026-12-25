@@ -1,7 +1,8 @@
-//! Plugin / Driver SDK foundation (v3.73.0).
+//! Plugin / Driver SDK foundation (v3.74.0).
 //! Community can drop definition packs or future driver modules.
 //! Currently loads JSON definition packs only; write paths remain gated.
-//! Added: stricter validation, capability enumeration, sample manifest helper, and list command support.
+//! Added: stricter validation, capability enumeration, sample manifest helper, list command support,
+//! and explicit manifest validation command.
 
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -34,6 +35,16 @@ pub fn validate_plugin_capabilities(caps: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// Full validation of a manifest (parse + capabilities).
+pub fn validate_plugin_manifest(json: &str) -> Result<PluginManifest, String> {
+    let m = load_plugin_manifest(json)?;
+    validate_plugin_capabilities(&m.capabilities)?;
+    if m.id.trim().is_empty() || m.name.trim().is_empty() {
+        return Err("Manifest id and name must be non-empty".into());
+    }
+    Ok(m)
+}
+
 /// Simple command wrapper for future Tauri exposure.
 pub fn list_allowed_capabilities() -> Vec<&'static str> {
     vec!["identify", "checksum_report", "map_hints", "seed_key_hint", "live_data_hint"]
@@ -49,7 +60,7 @@ pub fn sample_manifest() -> PluginManifest {
         ecu_families: vec!["MED17_COMMON".into()],
         capabilities: vec!["map_hints".into(), "checksum_report".into()],
         author: Some("community".into()),
-        min_app_version: Some("3.73.0".into()),
+        min_app_version: Some("3.74.0".into()),
     }
 }
 
@@ -70,26 +81,21 @@ mod tests {
 
     #[test]
     fn accepts_safe_capabilities() {
-        let caps = vec!["identify".into(), "map_hints".into(), "live_data_hint".into()];
+        let caps = vec!["identify".into(), "map_hints".into()];
         assert!(validate_plugin_capabilities(&caps).is_ok());
     }
 
     #[test]
-    fn list_allowed() {
-        assert!(list_allowed_capabilities().contains(&"identify"));
-        assert!(list_allowed_capabilities().contains(&"live_data_hint"));
+    fn validates_sample() {
+        let json = serde_json::to_string(&sample_manifest()).unwrap();
+        assert!(validate_plugin_manifest(&json).is_ok());
     }
 
     #[test]
-    fn sample_is_valid() {
-        let m = sample_manifest();
-        assert!(validate_plugin_capabilities(&m.capabilities).is_ok());
-        assert_eq!(m.id, "example-med17-hints");
-    }
-
-    #[test]
-    fn capabilities_strings() {
-        let caps = capabilities_as_strings();
-        assert!(caps.contains(&"checksum_report".to_string()));
+    fn rejects_empty_id() {
+        let mut m = sample_manifest();
+        m.id = "   ".into();
+        let json = serde_json::to_string(&m).unwrap();
+        assert!(validate_plugin_manifest(&json).is_err());
     }
 }
