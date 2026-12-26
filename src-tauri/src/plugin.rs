@@ -1,10 +1,9 @@
-//! Plugin / Driver SDK foundation (v3.73.0).
+//! Plugin / Driver SDK foundation (v3.74.0).
 //! Community can drop definition packs or future driver modules.
 //! Currently loads JSON definition packs only; write paths remain gated.
-//! Added: stricter validation, capability enumeration, sample manifest helper, and list command support.
+//! Added: medc17_correct_hint (experimental, gated), stricter validation.
 
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PluginManifest {
@@ -25,7 +24,7 @@ pub fn load_plugin_manifest(json: &str) -> Result<PluginManifest, String> {
 }
 
 pub fn validate_plugin_capabilities(caps: &[String]) -> Result<(), String> {
-    let allowed = ["identify", "checksum_report", "map_hints", "seed_key_hint", "live_data_hint"];
+    let allowed = ["identify", "checksum_report", "map_hints", "seed_key_hint", "live_data_hint", "medc17_correct_hint"];
     for c in caps {
         if !allowed.contains(&c.as_str()) {
             return Err(format!("Capability '{}' not allowed in current SDK (write paths gated)", c));
@@ -36,7 +35,7 @@ pub fn validate_plugin_capabilities(caps: &[String]) -> Result<(), String> {
 
 /// Simple command wrapper for future Tauri exposure.
 pub fn list_allowed_capabilities() -> Vec<&'static str> {
-    vec!["identify", "checksum_report", "map_hints", "seed_key_hint", "live_data_hint"]
+    vec!["identify", "checksum_report", "map_hints", "seed_key_hint", "live_data_hint", "medc17_correct_hint"]
 }
 
 /// Sample valid manifest for documentation / tests.
@@ -45,11 +44,11 @@ pub fn sample_manifest() -> PluginManifest {
         id: "example-med17-hints".into(),
         name: "MED17 map hints (report-only)".into(),
         version: "0.1.0".into(),
-        description: "Community map address hints. Cannot enable write.".into(),
+        description: "Community map address hints. Cannot enable write. Experimental correct hint only.".into(),
         ecu_families: vec!["MED17_COMMON".into()],
-        capabilities: vec!["map_hints".into(), "checksum_report".into()],
+        capabilities: vec!["map_hints".into(), "checksum_report".into(), "medc17_correct_hint".into()],
         author: Some("community".into()),
-        min_app_version: Some("3.73.0".into()),
+        min_app_version: Some("3.74.0".into()),
     }
 }
 
@@ -70,14 +69,14 @@ mod tests {
 
     #[test]
     fn accepts_safe_capabilities() {
-        let caps = vec!["identify".into(), "map_hints".into(), "live_data_hint".into()];
+        let caps = vec!["identify".into(), "map_hints".into(), "live_data_hint".into(), "medc17_correct_hint".into()];
         assert!(validate_plugin_capabilities(&caps).is_ok());
     }
 
     #[test]
     fn list_allowed() {
         assert!(list_allowed_capabilities().contains(&"identify"));
-        assert!(list_allowed_capabilities().contains(&"live_data_hint"));
+        assert!(list_allowed_capabilities().contains(&"medc17_correct_hint"));
     }
 
     #[test]
@@ -91,5 +90,6 @@ mod tests {
     fn capabilities_strings() {
         let caps = capabilities_as_strings();
         assert!(caps.contains(&"checksum_report".to_string()));
+        assert!(caps.contains(&"medc17_correct_hint".to_string()));
     }
 }
