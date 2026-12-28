@@ -1,1 +1,41 @@
-PLACEHOLDER_MED9
+{
+  "ecu_family": "VW_MED9_COMMON",
+  "display_name": "Bosch MED9 / MED9.1 (VW/Audi gasoline, early TFSI)",
+  "part_numbers_or_os_ids": [
+    "MED9.1",
+    "0261xxxxxx",
+    "common early 2.0 TFSI"
+  ],
+  "vehicles": [
+    "VW Golf GTI MK5",
+    "Audi A3 2.0 TFSI",
+    "Seat Leon FR",
+    "Early EA113 applications"
+  ],
+  "hardware": "Bosch MED9.x",
+  "protocol": "CAN/KWP",
+  "bin_size_bytes": 2097152,
+  "checksum": {
+    "type": "report_only_additive_crc",
+    "description": "Report-only. Use community tools for exact layout on personal dump.",
+    "routine": "report_medc17 style fallback"
+  },
+  "security_access": {
+    "type": "UDS/KWP seed-key",
+    "levels": ["diagnostic", "extended"]
+  },
+  "maps_and_xdf": {
+    "has_xdf": false,
+    "description": "Community map hints available; confirm on dump."
+  },
+  "notes": "Added in v3.74.0 as catalog expansion. Identify by size/strings. Checksum report-only. No write. Hardware untested. Personal dumps only.",
+  "hardware_tested": false,
+  "capabilities": {
+    "identify": { "status": "unverified", "source": "Catalog size/protocol class." },
+    "read": { "status": "not_supported", "source": "No dedicated path." },
+    "checksum": { "status": "report_only", "source": "Public patterns only." },
+    "seed_key": { "status": "not_supported", "source": "Add pairs to seed_tables.json." },
+    "write": { "status": "not_supported", "source": "Fail-closed." },
+    "map_hints": { "status": "unverified", "source": "Placeholder until personal dump verified." }
+  }
+}
