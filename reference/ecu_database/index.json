@@ -1,7 +1,7 @@
 {
-  "version": "1.32",
-  "updated": "2026-12-22",
-  "description": "Master index of TuneItVerse ECU database entries. v3.73.0: plugin SDK polish + list_plugin_capabilities command. Hardware untested. Sources on every family.",
+  "version": "1.33",
+  "updated": "2026-12-30",
+  "description": "Master index of TuneItVerse ECU database entries. v3.74.0: plugin SDK + bin_diff_hint capability. Hardware untested. Sources on every family.",
   "families": [
     {
       "id": "P01_0411",
