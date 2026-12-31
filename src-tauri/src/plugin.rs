@@ -1,4 +1,4 @@
-//! Plugin / Driver SDK foundation (v3.73.0).
+//! Plugin / Driver SDK foundation (v3.74.0).
 //! Community can drop definition packs or future driver modules.
 //! Currently loads JSON definition packs only; write paths remain gated.
 //! Added: stricter validation, capability enumeration, sample manifest helper, and list command support.
@@ -49,7 +49,7 @@ pub fn sample_manifest() -> PluginManifest {
         ecu_families: vec!["MED17_COMMON".into()],
         capabilities: vec!["map_hints".into(), "checksum_report".into()],
         author: Some("community".into()),
-        min_app_version: Some("3.73.0".into()),
+        min_app_version: Some("3.74.0".into()),
     }
 }
 
