@@ -23,11 +23,11 @@
   },
   "checksum": {
     "type": "bosch_med17_crc32_multiregion + additive fallback",
-    "description": "Report-only via report_medc17_checksums_cmd (CRC32 poly 0xEDB88320, ADD32, ADD16 over typical regions). Public open-source patterns. correct_checksums still refuses. Confirm layout on personal dump.",
+    "description": "Scan for FADECAFE/CAFEAFFE blocks. Report CRC32/ADD32/ADD16. Correct ADD32/ADD16 by last-dword adjust (correct_medc17_checksums_cmd). CRC32 full solve and RSA signatures report-only. Confirm on personal dump.",
     "reference_files": [
       "public example bins from personal dumps only"
     ],
-    "routine": "report-only (correct_checksums refuses this size)"
+    "routine": "correct_medc17 (ADD only) + report"
   },
   "security_access": {
     "type": "UDS 0x27 Security Access (multiple levels)",
@@ -50,7 +50,7 @@
       "lambda_target": "0x32000"
     }
   },
-  "notes": "Catalog entry. Identify by size/OS strings only. Checksum report-only (public community tools exist for CRC32/ADD32/ADD16 on MEDC17; see ConnorHowell/medc17-checksum-tool). Seed/key unverified. Map addresses are placeholders \u2014 confirm on your own dump. Write not supported. Hardware untested. Use personal dumps only. v3.72.0 adds report_medc17_checksums_cmd.",
+  "notes": "Catalog entry. Identify by size/OS strings only. Checksum report + ADD correction (v3.74.0). CRC32/RSA report-only. Seed/key unverified. Map addresses are placeholders \u2014 confirm on your own dump. Write not supported. Hardware untested. Use personal dumps only.",
   "sources": [
     "No dump, logged session or cited document for this family in reference/. Catalog facts (vendor, protocol class, size) are general and unverified.",
     "Public community knowledge: CRC32/ADD32/ADD16 patterns documented in open-source medc17-checksum-tool (MIT). Not verified against a dump in this repo."
@@ -66,8 +66,8 @@
       "source": "No read/backup path exposed in the UI for this family. No dump, logged session or cited document for this in reference/."
     },
     "checksum": {
-      "status": "report_only",
-      "source": "Report-only. No measured MED17 checksum layout in reference/; correct_checksums refuses 2 MB images."
+      "status": "partial",
+      "source": "ADD32/ADD16 correction by last-dword adjust. CRC32 and RSA signatures remain report-only."
     },
     "seed_key": {
       "status": "not_supported",
